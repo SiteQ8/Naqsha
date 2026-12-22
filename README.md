@@ -208,7 +208,7 @@ Naqsha is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuw
 
 Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). A figure drawn with Naqsha has a short text behind it. When the system a chapter describes changes, a line is edited and the figure is drawn again. It adds:
 
-- A card payment drawn step by step, from the shop to the bank and back (chapter 9, Application Security and Open Banking)
+- A card payment drawn message by message, from the shop to the bank and back (chapter 9, Application Security and Open Banking)
 - The architect’s question about any part, what an attacker could reach from it, answered by a click on the diagram (chapter 11, Security Architecture in Practice)
 - An approved design beside the one that was built, with what was added or removed in colour (chapter 11, Security Architecture in Practice)
 
@@ -230,7 +230,7 @@ The [About page](https://siteq8.github.io/Naqsha/about/) shows where each of the
 
 الشكل المرسوم بنقشة مصدره نص قصير، فإذا تغير النظام الذي يصفه الفصل عدل سطر فيه ورسم الشكل من جديد.
 
-- عملية دفع مرسومة خطوة خطوة، من المتجر إلى البنك ثم العودة (الفصل 9، أمن التطبيقات والتطوير الآمن)
+- عملية دفع مرسومة رسالة بعد رسالة، من المتجر إلى البنك ثم العودة (الفصل 9، أمن التطبيقات والتطوير الآمن)
 - سؤال المعماري عن كل مكون: إن اخترق فإلى أين يصل المهاجم منه، وجوابه ضغطة على المخطط (الفصل 13، المعمارية الأمنية)
 - التصميم المعتمد بجانب ما بني فعلا، وما زيد فيه أو حذف منه بلون يميزه (الفصل 13، المعمارية الأمنية)
 
