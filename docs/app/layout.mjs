@@ -93,10 +93,9 @@ function orderWithinLayers(layersArr, preds, succ, groupIndex) {
     return keyed.map((k) => k.id);
   };
   for (let pass = 0; pass < 4; pass++) {
-    for (let k = 1; k < layersArr.length; k++) layersArr[k] = sortLayer(layersArr[k], preds);
-    reindex();
-    for (let k = layersArr.length - 2; k >= 0; k--) layersArr[k] = sortLayer(layersArr[k], succ);
-    reindex();
+    // each layer is sorted by where its neighbours stand now, not where they stood before this pass
+    for (let k = 1; k < layersArr.length; k++) { layersArr[k] = sortLayer(layersArr[k], preds); reindex(); }
+    for (let k = layersArr.length - 2; k >= 0; k--) { layersArr[k] = sortLayer(layersArr[k], succ); reindex(); }
   }
   return layersArr;
 }

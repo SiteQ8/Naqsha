@@ -6,6 +6,7 @@
   shape says what a node is, and the warm colour is kept for the path being traced.
 - Arrows no longer run behind nodes. A long one goes around what stands in its way, a loop passes under it, two loops keep
   to tracks of their own, and a group's frame holds the loops between its nodes.
+- Arrows cross less often. Each layer is now ordered by where its neighbours stand, and no longer by where they stood before.
 - A long label widens the gap it stands in, and the canvas fits what was drawn.
 - In a comparison the arrowheads carry the colour of the change.
 - The card of a state machine is named as one.

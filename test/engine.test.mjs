@@ -219,3 +219,15 @@ test("a node nothing points to stands beside what it serves", () => {
   assert.equal(at.a, 0);
   assert.equal(at.side, at.c);
 });
+
+test("two ways through a system do not cross when they need not", () => {
+  const m = layout(parse(`customer -> site
+admin -> panel
+site -> orders
+orders -> db
+panel -> db
+site -> db
+site -> pay`));
+  const at = Object.fromEntries(m.nodes.map((n) => [n.id, n]));
+  assert.equal(Math.sign(at.customer.cy - at.admin.cy), Math.sign(at.site.cy - at.panel.cy));
+});
