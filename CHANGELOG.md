@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- A new look for the page, the rendered file and the card: one pen on blueprint blue, or on paper in the light theme. The
+  shape says what a node is, and the warm colour is kept for the path being traced.
+- Arrows no longer run behind nodes. A long one goes around what stands in its way, a loop passes under it, two loops keep
+  to tracks of their own, and a group's frame holds the loops between its nodes.
+- A long label widens the gap it stands in, and the canvas fits what was drawn.
+- In a comparison the arrowheads carry the colour of the change.
+- The card of a state machine is named as one.
+- On a phone the drawing keeps a size that can be read, and scrolls.
+- `naqsha serve` opens the pages in folders too.
+
 ## 0.8.0
 
 - Nested groups: `group child "Child" parent=other`. Parents wrap their nodes and child groups with label room, draw first, and keep sibling groups adjacent. Unknown and circular parents are dropped. Tested.

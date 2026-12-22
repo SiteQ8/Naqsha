@@ -1,8 +1,6 @@
-// The playground. Type a source on the left, get the live interactive diagram on
-// the right, using the very same engine the command line uses. The viewer is
-// re-initialized on each render and the previous one is torn down so nothing
-// leaks while you type.
-import { build } from "./engine.mjs";
+// The page: a source on the left and its diagram on the right, drawn by the engine the command line uses. Each change
+// draws the diagram again, so the viewer of the last one is taken down first.
+import { build, VERSION } from "./engine.mjs";
 
 const EXAMPLES = {
   state: `type state
@@ -51,7 +49,7 @@ node auth "Auth service" group=core
 node orders "Orders service" group=core
 node db "PostgreSQL" shape=store group=core
 node cache "Redis" shape=store group=core
-node bus "Event bus" shape=queue
+node bus "Event bus" shape=queue group=core
 
 edge users -> cdn "https"
 edge cdn -> api "cache miss"
@@ -70,21 +68,20 @@ node build "Build"
 node test "Test suite"
 node scan "Security scan"
 node stage "Staging"
-node approve "Manual approval" shape=diamond
+node approve "Approval" shape=diamond
 node prod "Production"
-node rollback "Rollback" shape=diamond
 
 edge dev -> pr "push"
 edge pr -> build
 edge build -> test
-edge test -> scan
-edge scan -> stage "deploy"
+edge build -> scan
+edge test -> stage
+edge scan -> stage
 edge stage -> approve
 edge approve -> prod "release"
-edge prod -> rollback "on failure"
-edge rollback -> stage "redeploy"`,
+edge prod -> stage "roll back"`,
   rag: `title Retrieval pipeline
-direction TB
+direction LR
 
 node user "User" shape=actor
 node app "Chat app"
@@ -111,20 +108,38 @@ const err = document.getElementById("nq-error");
 let api = null;
 let flowOn = false;
 
+const id = (x) => document.getElementById(x);
+const many = (n, one) => n + " " + one + (n === 1 ? "" : "s");
+
+// what the title block under the drawing says about each type
+const KINDS = {
+  graph: (m) => ["Graph", many(m.nodes.length, "node") + ", " + many(m.edges.length, "arrow"), "Click a node to light what it reaches and what reaches it."],
+  sequence: (m) => ["Sequence", many(m.participants.length, "participant") + ", " + many(m.steps.filter((s) => s.type === "message").length, "message"), "Click a participant to light its messages."],
+  state: (m) => ["State machine", many(m.nodes.length, "state") + ", " + many(m.edges.length, "move"), "Click a state to light where it can go from there."],
+};
+
 function render() {
+  for (const key of Object.keys(EXAMPLES)) id("ex-" + key).setAttribute("aria-pressed", String(ta.value === EXAMPLES[key]));
   let result;
   try {
     result = build(ta.value);
   } catch (e) {
-    err.textContent = e.message;
-    err.style.display = "block";
+    err.textContent = e.message.charAt(0).toUpperCase() + e.message.slice(1) + ".";
+    err.hidden = false;
     return;
   }
-  err.style.display = "none";
+  err.hidden = true;
+  const { ir, model } = result;
   if (api) api.destroy();
   stage.innerHTML = result.svg;
-  api = window.NaqshaViewer.init(root, result.model.adj, { name: "naqsha", keys: false, title: result.model.title || result.ir.title || "Diagram" });
+  stage.style.setProperty("--nq-w", model.width + "px");
+  api = window.NaqshaViewer.init(root, model.adj, { name: "naqsha", keys: false, title: ir.title || "Diagram" });
   if (api && flowOn) api.setFlow(true);
+  const [type, size, hint] = KINDS[ir.type](model);
+  id("b-title").textContent = ir.title || "No title yet";
+  id("b-type").textContent = type;
+  id("b-size").textContent = size;
+  id("b-hint").textContent = hint;
 }
 
 let timer = null;
@@ -133,26 +148,20 @@ ta.addEventListener("input", function () {
   timer = setTimeout(render, 250);
 });
 
-// toolbar wiring
-document.getElementById("nq-search").addEventListener("input", function (e) { if (api) api.search(e.target.value); });
-document.getElementById("nq-theme").onclick = function () { if (api) api.toggleTheme(); };
-document.getElementById("nq-zin").onclick = function () { if (api) api.zoomBy(1.15); };
-document.getElementById("nq-zout").onclick = function () { if (api) api.zoomBy(1 / 1.15); };
-document.getElementById("nq-zreset").onclick = function () { if (api) api.resetView(); };
-document.getElementById("nq-svg").onclick = function () { if (api) api.exportSVG(); };
-document.getElementById("nq-png").onclick = function () { if (api) api.exportPNG(); };
-document.getElementById("nq-card").onclick = function () { if (api) api.exportCard(); };
-document.getElementById("nq-flow").onclick = function () { flowOn = !flowOn; if (api) api.setFlow(flowOn); this.classList.toggle("nq-on", flowOn); };
+id("nq-search").addEventListener("input", function (e) { if (api) api.search(e.target.value); });
+id("nq-theme").onclick = function () { if (api) api.toggleTheme(); };
+id("nq-zin").onclick = function () { if (api) api.zoomBy(1.15); };
+id("nq-zout").onclick = function () { if (api) api.zoomBy(1 / 1.15); };
+id("nq-zreset").onclick = function () { if (api) api.resetView(); };
+id("nq-svg").onclick = function () { if (api) api.exportSVG(); };
+id("nq-png").onclick = function () { if (api) api.exportPNG(); };
+id("nq-card").onclick = function () { if (api) api.exportCard(); };
+id("nq-flow").onclick = function () { flowOn = !flowOn; if (api) api.setFlow(flowOn); this.classList.toggle("nq-on", flowOn); };
 
-// example switcher
 for (const key of Object.keys(EXAMPLES)) {
-  const btn = document.getElementById("ex-" + key);
-  if (btn) btn.onclick = function () { ta.value = EXAMPLES[key]; render(); };
+  id("ex-" + key).onclick = function () { ta.value = EXAMPLES[key]; ta.scrollTop = 0; stage.scrollLeft = 0; render(); };
 }
 
+id("nq-ver").textContent = VERSION;
 ta.value = EXAMPLES.payments;
 render();
-
-// let the version label fill in
-const v = document.getElementById("nq-ver");
-if (v) import("./engine.mjs").then((m) => (v.textContent = m.VERSION));

@@ -3,81 +3,198 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Naqsha: diagrams as code</title>
-<meta name="description" content="Turn a short text description of a system into a polished, self contained, interactive diagram. Pan and zoom, trace what a node reaches, search, theme, and export. Nothing you type leaves your browser.">
-<link rel="stylesheet" href="app/styles.css?v=0.5.0">
-<style>
-  html,body{margin:0;height:100%}
-  body{background:var(--nq-bg);color:var(--nq-text);font:14px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
-  .page{max-width:1320px;margin:0 auto;padding:20px 20px 30px;display:flex;flex-direction:column;height:100vh;box-sizing:border-box}
-  .head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
-  .brand{display:flex;align-items:center;gap:11px}
-  .logo{width:30px;height:30px}
-  .brand h1{font-size:21px;margin:0}
-  .ver{color:var(--nq-dim);font-size:12px;border:1px solid var(--nq-line);border-radius:99px;padding:2px 9px;margin-left:2px}
-  .tag{color:var(--nq-dim);font-size:14px;margin:0 0 14px;max-width:96ch}
-  .cols{display:grid;grid-template-columns:minmax(280px,0.72fr) 1.28fr;gap:14px;flex:1;min-height:0}
-  @media(max-width:900px){.cols{grid-template-columns:1fr;overflow:auto}.editor textarea{min-height:220px}.nq-app{min-height:70vh}}
-  .editor{display:flex;flex-direction:column;min-height:0}
-  .editor .lbl{font-size:12px;color:var(--nq-dim);margin-bottom:6px}
-  .editor textarea{flex:1;min-height:0;width:100%;box-sizing:border-box;background:var(--nq-panel);color:var(--nq-text);border:1px solid var(--nq-line);border-radius:11px;padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.55;resize:none}
-  .exs{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
-  .err{color:#f2607a;font-size:12.5px;margin-top:8px;font-family:ui-monospace,monospace;display:none}
-  .foot{color:var(--nq-dim);font-size:12px;margin-top:12px}
-  a{color:var(--nq-accent)}
-</style>
+<title>Naqsha: diagrams from a few lines of text</title>
+<meta name="description" content="Write a system as nodes and arrows and get a diagram you can pan, search and trace. The command line puts the same diagram in one HTML file that opens anywhere.">
+<meta name="author" content="Ali AlEnezi">
+<link rel="canonical" href="https://siteq8.github.io/Naqsha/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Naqsha: diagrams from a few lines of text">
+<meta property="og:description" content="Write a system as nodes and arrows and get a diagram you can pan, search and trace.">
+<meta property="og:url" content="https://siteq8.github.io/Naqsha/">
+<link rel="icon" type="image/svg+xml" href="about/mark.svg">
+<link rel="stylesheet" href="app/styles.css?v=0.8.0">
+<link rel="stylesheet" href="app/page.css?v=0.8.0">
+<meta property="og:image" content="https://siteq8.github.io/Naqsha/about/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="about/guide.css">
 </head>
 <body>
-<div class="page">
-  <div class="head">
-    <div class="brand">
-      <svg class="logo" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <rect x="3" y="6" width="9" height="7" rx="2" fill="#5a86ff" opacity=".8"/>
-        <rect x="3" y="19" width="9" height="7" rx="2" fill="#3fd6c8" opacity=".8"/>
-        <rect x="20" y="12" width="9" height="7" rx="2" fill="#a78bff" opacity=".85"/>
-        <path d="M12 9 H16 V15 H20 M12 22 H16 V16 H20" fill="none" stroke="#7f8fb0" stroke-width="1.4"/>
-      </svg>
-      <h1>Naqsha</h1><span class="ver" id="nq-ver"></span>
-    </div>
-    <a class="nq-btn" href="https://github.com/SiteQ8/Naqsha" style="text-decoration:none">GitHub</a>
+<a class="skip" href="#nq-source">Skip to the source</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="about/mark.svg" width="40" height="40" alt=""><span>Naqsha</span><span class="ver" id="nq-ver"></span></a>
+    <nav class="links" aria-label="This page">
+      <a class="here" href="#language">The language</a>
+      <a class="here" href="#command">Command line</a>
+      <a class="sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a>
+      <a href="https://github.com/SiteQ8/Naqsha">GitHub</a>
+      <button type="button" class="sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button>
+    </nav>
   </div>
-  <p class="tag">Diagrams as code. Describe a system as nodes, edges, and groups on the left, and get a polished interactive diagram on the right: pan and zoom, click a node to trace everything it reaches upstream and downstream, search, switch theme, and export a clean SVG or PNG. The command line turns the same source into one self contained HTML file you can open anywhere. Nothing you type here leaves your browser.</p>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <h1>Draw a system by writing it down</h1>
+    <p class="lead">A few lines of text become a diagram you can pan, search and trace. Nothing you type leaves your browser.</p>
+  </section>
 
-  <div class="cols">
-    <div class="editor">
-      <div class="lbl">Source. Edit and the diagram updates.</div>
-      <textarea id="nq-source" spellcheck="false"></textarea>
-      <div class="exs">
-        <button class="nq-btn" id="ex-payments">Payments platform</button>
-        <button class="nq-btn" id="ex-cicd">CI and CD</button>
-        <button class="nq-btn" id="ex-rag">Retrieval pipeline</button>
-        <button class="nq-btn" id="ex-sequence">Sequence</button>
-        <button class="nq-btn" id="ex-state">State machine</button>
-      </div>
-      <div class="err" id="nq-error"></div>
+  <div class="examples" id="examples" role="group" aria-label="Examples">
+    <button type="button" id="ex-payments">Payments platform</button>
+    <button type="button" id="ex-cicd">Release pipeline</button>
+    <button type="button" id="ex-rag">Retrieval pipeline</button>
+    <button type="button" id="ex-sequence">Checkout, as a sequence</button>
+    <button type="button" id="ex-state">Order, as states</button>
+  </div>
+  <section class="frame" id="frame" aria-label="The source and its diagram">
+    <div class="source">
+      <h2 id="source-name">The source</h2>
+      <textarea id="nq-source" spellcheck="false" autocapitalize="off" autocomplete="off" aria-labelledby="source-name"></textarea>
+      <p class="err" id="nq-error" role="status" hidden></p>
     </div>
-
     <div id="nq-root" class="nq-app">
-      <div class="nq-toolbar">
-        <input id="nq-search" class="nq-search" type="text" placeholder="Search nodes" spellcheck="false">
-        <button class="nq-btn" id="nq-theme" title="Toggle theme">Theme</button>
-        <button class="nq-btn" id="nq-zout" title="Zoom out">&#8722;</button>
-        <button class="nq-btn" id="nq-zin" title="Zoom in">&#43;</button>
-        <button class="nq-btn" id="nq-zreset" title="Reset view">Reset</button>
-        <button class="nq-btn" id="nq-svg" title="Export SVG">SVG</button>
-        <button class="nq-btn" id="nq-png" title="Export PNG">PNG</button>
-        <button class="nq-btn" id="nq-flow" title="Animate flow">Flow</button>
-        <button class="nq-btn" id="nq-card" title="Export a 1200 by 630 share image">Card</button>
+      <div class="nq-toolbar" id="toolbar">
+        <input id="nq-search" class="nq-search" type="search" placeholder="Search" aria-label="Search the diagram" spellcheck="false">
+        <span class="nq-set" role="group" aria-label="Zoom">
+          <button type="button" class="nq-btn" id="nq-zout" title="Zoom out" aria-label="Zoom out">&#8722;</button>
+          <button type="button" class="nq-btn" id="nq-zin" title="Zoom in" aria-label="Zoom in">&#43;</button>
+          <button type="button" class="nq-btn" id="nq-zreset" title="Reset the view">Reset</button>
+        </span>
+        <button type="button" class="nq-btn" id="nq-theme" title="Dark or light">Theme</button>
+        <button type="button" class="nq-btn" id="nq-flow" title="Move the arrows">Flow</button>
         <span class="nq-spacer"></span>
-        <span class="nq-hint">click a node to trace its reach</span>
+        <span class="nq-set" id="save" role="group" aria-label="Save"><span class="nq-set-name">Save</span>
+          <button type="button" class="nq-btn" id="nq-svg">SVG</button>
+          <button type="button" class="nq-btn" id="nq-png">PNG</button>
+          <button type="button" class="nq-btn" id="nq-card" title="A 1200 by 630 picture to share">Card</button>
+        </span>
       </div>
       <div class="nq-stage" id="nq-stage"></div>
+      <dl class="block">
+        <div class="wide"><dt>Title</dt><dd id="b-title"></dd></div>
+        <div><dt>Type</dt><dd id="b-type"></dd></div>
+        <div><dt>Holds</dt><dd id="b-size"></dd></div>
+        <div class="tip"><dt>Trace</dt><dd id="b-hint"></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="part" id="language" aria-labelledby="language-name">
+    <h2 id="language-name">The language</h2>
+    <p class="lead">One statement to a line. Anything after a hash is a comment, and labels go in double quotes.</p>
+    <div class="kinds">
+      <div>
+        <h3>Graph</h3>
+        <p>Services and what they depend on, a pipeline, anything made of boxes and arrows. This is the type when none is named.</p>
+        <dl>
+          <dt><code>node api "API" group=core</code></dt><dd>A box. Add <code>shape=</code> for a store, queue, actor, diamond or round one.</dd>
+          <dt><code>edge api -> db "queries"</code></dt><dd>An arrow, with a label if you want one. <code>api -> db</code> is enough.</dd>
+          <dt><code>group core "Core"</code></dt><dd>A frame around the nodes that name it. Add <code>parent=</code> to put it inside another.</dd>
+          <dt><code>direction RL</code></dt><dd>From right to left, for Arabic labels. LR is the default, and TB runs down the page.</dd>
+        </dl>
+      </div>
+      <div>
+        <h3>Sequence</h3>
+        <p>Calls between participants, with time running down the page. Start the source with <code>type sequence</code>.</p>
+        <dl>
+          <dt><code>participant web "Web app"</code></dt><dd>A column. They stand in the order you write them.</dd>
+          <dt><code>web -> pay "charge"</code></dt><dd>A call. An arrow back to the same participant draws a loop.</dd>
+          <dt><code>pay --> web "ok"</code></dt><dd>A reply, or a message nobody waits for, drawn with dashes.</dd>
+          <dt><code>note over web "retry once"</code></dt><dd>A note on the line of a participant.</dd>
+        </dl>
+      </div>
+      <div>
+        <h3>State machine</h3>
+        <p>The states of an order, a job or a connection. Start the source with <code>type state</code>.</p>
+        <dl>
+          <dt><code>state open "Open"</code></dt><dd>A state.</dd>
+          <dt><code>initial draft</code></dt><dd>Where it starts, marked with a dot.</dd>
+          <dt><code>final closed "Closed"</code></dt><dd>Where it can end, drawn with a second outline.</dd>
+          <dt><code>open -> closed "resolve"</code></dt><dd>A move from one state to another, and the event that causes it.</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="part" id="command" aria-labelledby="command-name">
+    <h2 id="command-name">From the command line</h2>
+    <p class="lead">It needs Node 18 or newer and nothing else.</p>
+    <div class="uses">
+      <div>
+        <h3>One file to hand over</h3>
+        <pre><code>npx github:SiteQ8/Naqsha render \
+  system.naqsha -o system.html</code></pre>
+        <p>The diagram, its toolbar and its search in one HTML file. It opens without a server or a network, so it can go in a mail or a release.</p>
+      </div>
+      <div>
+        <h3>What changed between two versions</h3>
+        <pre><code>npx github:SiteQ8/Naqsha diff \
+  before.naqsha after.naqsha -o change.html</code></pre>
+        <p>What was added, removed or renamed, each in its own colour, with the drawing held still between before and after.</p>
+      </div>
+    </div>
+    <figure><img src="diff.png" width="2280" height="760" loading="lazy" alt="Two versions of a platform compared: a cache and an event bus were added, and the direct call from the API to the worker was removed"><figcaption>Two versions of the same platform, both in the examples folder.</figcaption></figure>
+  </section>
+
+  <section class="part" aria-labelledby="limits-name">
+    <h2 id="limits-name">Limits</h2>
+    <ul class="limits">
+      <li>The layout is automatic. It is a good start and not a drawing made by hand, so split a large graph into two.</li>
+      <li>It draws what you wrote. It does not look at a running system, and it passes no judgement on the design.</li>
+      <li>A comparison works on graphs only, and matches nodes by their id.</li>
+    </ul>
+  </section>
+
+  <section class="part" aria-labelledby="beside-name">
+    <h2 id="beside-name">Which tool for what</h2>
+    <dl class="beside">
+      <div><dt>Naqsha</dt><dd>You need a diagram, of any kind of system.</dd></div>
+      <div><dt><a href="https://siteq8.github.io/Mimar/">Mimar</a></dt><dd>You want to know where a design is weak. It takes a text as well, and answers with threats and controls.</dd></div>
+      <div><dt><a href="https://siteq8.github.io/SecureArch/">SecureArch</a></dt><dd>You would rather drag the parts into place than write them.</dd></div>
+      <div><dt><a href="https://bunyan.3li.info/?lang=en">Bunyan</a></dt><dd>You have no design yet. It asks about the system and suggests the patterns it needs.</dd></div>
+    </dl>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p>Naqsha is the Arabic and Urdu word for a map or a plan. The systems on this page are made up.</p>
+    <p>By <a href="https://3li.info" rel="author">Ali AlEnezi</a>, under the MIT licence.</p>
+  </div>
+</footer>
+<script src="app/viewer.js?v=0.8.0"></script>
+<script type="module" src="app/playground.js?v=0.8.0"></script>
+<!-- guide -->
+<dialog class="sq sq-notice" id="sq-notice" aria-labelledby="sq-nh" aria-describedby="sq-np">
+  <div class="sq-in">
+    <img src="about/mark.svg" width="52" height="52" alt="">
+    <h2 id="sq-nh"><span data-l="ar" lang="ar" dir="rtl">تنويه</span><span data-l="en" lang="en" dir="ltr">Disclaimer</span></h2>
+    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">نقشة عمل مستقل لعلي العنزي، ترسم ما تكتبه في متصفحك ولا ترسله إلى أي جهة، ولا تفحص نظاما ولا تحكم على أمن تصميمه، والأنظمة الظاهرة في الأمثلة مختلقة.</span><span data-l="en" lang="en" dir="ltr">Naqsha is independent work by Ali AlEnezi. It draws what you write, in your browser, and sends it nowhere. It inspects no system and does not judge whether a design is secure. The systems in the examples are made up.</span></p>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-enter autofocus><span data-l="ar" lang="ar" dir="rtl">ابدأ الاستخدام</span><span data-l="en" lang="en" dir="ltr">Continue</span></button>
+      <button type="button" class="sq-text" data-tour><span data-l="ar" lang="ar" dir="rtl">جولة في الأداة</span><span data-l="en" lang="en" dir="ltr">Take the tour</span></button>
+      <button type="button" class="sq-text" data-sq-lang><span data-l="ar" lang="ar" dir="rtl">English</span><span data-l="en" lang="en" dir="ltr">العربية</span></button>
     </div>
   </div>
-
-  <p class="foot">Naqsha means map or blueprint. Diagrams as code with zero dependencies, in the browser and as a command line tool. <a href="https://github.com/SiteQ8/Naqsha">Source on GitHub</a>.</p>
-</div>
-<script src="app/viewer.js?v=0.5.0"></script>
-<script type="module" src="app/playground.js"></script>
+</dialog>
+<dialog class="sq sq-tour" id="sq-tour" aria-label="جولة في الأداة | A tour of the tool">
+  <div class="sq-ring" aria-hidden="true"></div>
+  <div class="sq-card">
+    <p class="sq-n"></p>
+    <div aria-live="polite">
+      <div class="sq-step" data-at="#examples" hidden><h2><span data-l="ar" lang="ar" dir="rtl">ابدأ من مثال</span><span data-l="en" lang="en" dir="ltr">Start from an example</span></h2><p><span data-l="ar" lang="ar" dir="rtl">ثلاثة مخططات، وعملية دفع بخطواتها، وطلب بحالاته، فاختر واحدا وعدل فيه.</span><span data-l="en" lang="en" dir="ltr">Three graphs, a payment as a sequence and an order as states. Choose one and change it.</span></p></div>
+      <div class="sq-step" data-at=".source" hidden><h2><span data-l="ar" lang="ar" dir="rtl">المصدر</span><span data-l="en" lang="en" dir="ltr">The source</span></h2><p><span data-l="ar" lang="ar" dir="rtl">كل سطر مكون أو سهم أو إطار، ويتغير الرسم وأنت تكتب.</span><span data-l="en" lang="en" dir="ltr">Each line is a node, an arrow or a frame. The drawing follows as you type.</span></p></div>
+      <div class="sq-step" data-at="#nq-stage" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الرسم</span><span data-l="en" lang="en" dir="ltr">The drawing</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اضغط أي مكون فيضيء مساره كله، ما قبله وما بعده، واسحب المخطط لتحركه.</span><span data-l="en" lang="en" dir="ltr">Click a node and its whole path lights up, before it and after it. Drag to move the diagram.</span></p></div>
+      <div class="sq-step" data-at="#toolbar" hidden><h2><span data-l="ar" lang="ar" dir="rtl">البحث والتكبير</span><span data-l="en" lang="en" dir="ltr">Search and zoom</span></h2><p><span data-l="ar" lang="ar" dir="rtl">ابحث عن مكون باسمه، وكبر الرسم أو صغره، وبدل بين الداكن والفاتح.</span><span data-l="en" lang="en" dir="ltr">Find a node by its name, zoom, and switch between dark and light.</span></p></div>
+      <div class="sq-step" data-at="#save" hidden><h2><span data-l="ar" lang="ar" dir="rtl">حفظ الرسم</span><span data-l="en" lang="en" dir="ltr">Save the drawing</span></h2><p><span data-l="ar" lang="ar" dir="rtl">صورة SVG أو PNG، أو بطاقة بمقاس معاينة الروابط.</span><span data-l="en" lang="en" dir="ltr">As an SVG, a PNG, or a card in the size link previews use.</span></p></div>
+      <div class="sq-step" data-at="#language" hidden><h2><span data-l="ar" lang="ar" dir="rtl">اللغة</span><span data-l="en" lang="en" dir="ltr">The language</span></h2><p><span data-l="ar" lang="ar" dir="rtl">عبارات الأنواع الثلاثة، وما ترسمه كل عبارة.</span><span data-l="en" lang="en" dir="ltr">The statements of the three types, and what each one draws.</span></p></div>
+    </div>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-next><span class="more"><span data-l="ar" lang="ar" dir="rtl">التالي</span><span data-l="en" lang="en" dir="ltr">Next</span></span><span class="last"><span data-l="ar" lang="ar" dir="rtl">إنهاء</span><span data-l="en" lang="en" dir="ltr">Done</span></span></button>
+      <button type="button" class="sq-text" data-back><span data-l="ar" lang="ar" dir="rtl">السابق</span><span data-l="en" lang="en" dir="ltr">Back</span></button>
+      <button type="button" class="sq-text" data-end><span data-l="ar" lang="ar" dir="rtl">إنهاء الجولة</span><span data-l="en" lang="en" dir="ltr">End the tour</span></button>
+    </div>
+  </div>
+</dialog>
+<script src="about/guide.js" data-key="naqsha-notice" defer></script>
+<!-- /guide -->
 </body>
 </html>

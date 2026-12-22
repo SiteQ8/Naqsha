@@ -1,14 +1,14 @@
 ---
 name: naqsha
-description: Use this skill when someone wants a diagram of a system and would benefit from an interactive, self contained HTML diagram rather than a static image. Naqsha turns a short text source into a polished diagram of an architecture (a graph of services and dependencies), a sequence of calls between participants over time, or a lifecycle or state machine. It also exports a share image and can show what changed between two revisions of a graph. Trigger this for requests like "diagram this architecture", "draw the sequence for this flow", "show the states of an order", "make a diagram I can share", or "what changed between these two versions of the system".
+description: Use this skill when someone wants a diagram of a system and would rather have an interactive diagram in one HTML file than a static image. Naqsha turns a short text source into a diagram of an architecture (a graph of services and dependencies), a sequence of calls between participants over time, or a lifecycle or state machine. It also exports a share image and can show what changed between two revisions of a graph. Trigger this for requests like "diagram this architecture", "draw the sequence for this flow", "show the states of an order", "make a diagram I can share", or "what changed between these two versions of the system".
 ---
 
 # Naqsha: diagrams as code
 
-Naqsha turns a short text source into a polished, interactive, self contained HTML
-diagram. The output is one HTML file with no dependencies and no server: the reader
-can pan and zoom, click a node to trace everything it reaches, search, switch
-between dark and light themes, animate the flow, and export an SVG or a PNG.
+Naqsha turns a short text source into one HTML file that needs no server and no
+network. In it the reader can pan and zoom, click a node to trace everything it
+reaches, search, switch between dark and light, move the arrows, and save an SVG or
+a PNG.
 
 Reach for Naqsha when a diagram would explain a system better than prose and the
 person would benefit from one they can open and explore, not a flat picture.
@@ -55,12 +55,14 @@ double quotes. An id is a short word with no spaces.
 
 - `title <text>` names the diagram.
 - `type <graph|sequence|state>` picks the diagram type and defaults to graph.
-- `direction <LR|TB>` lays the diagram out left to right (the default) or top to
-  bottom. Prefer top to bottom when a graph gets too wide.
+- `direction <LR|RL|TB>` lays the diagram out left to right (the default), right to
+  left, which suits Arabic labels, or top to bottom. Prefer top to bottom when a
+  graph gets too wide. A sequence knows LR and RL only.
 
 ### Graph
 
-- `group <id> "Label"` draws a labelled box around related nodes.
+- `group <id> "Label" [parent=<id>]` draws a labelled frame around related nodes.
+  With `parent` it goes inside another group.
 - `node <id> "Label" [group=<id>] [shape=<box|round|store|queue|actor|diamond>]`
   declares a node. box is the default, store is a data store, queue is a message
   queue, actor is an external user or system, diamond is a decision, round is a
@@ -80,7 +82,7 @@ node cdn "CDN" group=edge
 node api "API gateway" group=edge
 node auth "Auth" group=core
 node db "PostgreSQL" shape=store group=core
-node bus "Event bus" shape=queue
+node bus "Event bus" shape=queue group=core
 
 edge users -> cdn "https"
 edge cdn -> api
