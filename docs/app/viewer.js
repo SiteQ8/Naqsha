@@ -1,8 +1,5 @@
-/* The Naqsha viewer. Plain browser script, no modules and no dependencies, so it
-   drops straight into a generated standalone file and also runs the playground.
-   It turns a rendered SVG plus an adjacency map into something you can explore:
-   pan and zoom, click a node to trace what it reaches upstream and downstream,
-   search, switch theme, and export a clean SVG or PNG. */
+/* The viewer: pan and zoom, a click on a node to trace what it reaches and what reaches it, search, the two themes and
+   the exports. A plain script on purpose, because it is copied into every rendered file. */
 (function (global) {
   "use strict";
 
@@ -85,7 +82,7 @@
       focused = null;
       svg.classList.remove("nq-focusing");
       svg.querySelectorAll(".nq-hot, .nq-seed").forEach(function (el) { el.classList.remove("nq-hot", "nq-seed"); });
-      svg.querySelectorAll(".nq-edge-path, .nq-msg-path").forEach(function (p) { p.setAttribute("marker-end", "url(#nq-arrow)"); });
+      svg.querySelectorAll(".nq-edge-path, .nq-msg-path").forEach(function (p) { p.setAttribute("marker-end", p.getAttribute("data-tip") || "url(#nq-arrow)"); });
     }
     function focusSequence(id) {
       const hot = new Set([id]);
@@ -123,7 +120,7 @@
         if (hot.has(f) && hot.has(t)) {
           el.classList.add("nq-hot");
           if (p) p.setAttribute("marker-end", "url(#nq-arrow-hot)");
-        } else if (p) p.setAttribute("marker-end", "url(#nq-arrow)");
+        }
       });
     }
     function focus(id) {
@@ -210,7 +207,7 @@
       }
       const bg = global.getComputedStyle(svg).getPropertyValue("background-color") ||
         global.getComputedStyle(root).getPropertyValue("--nq-bg");
-      const rect = '<rect x="0" y="0" width="' + w + '" height="' + h + '" fill="' + (bg || "#0f1420").trim() + '"/>';
+      const rect = '<rect x="0" y="0" width="' + w + '" height="' + h + '" fill="' + (bg || "#1d3557").trim() + '"/>';
       let s = ensureSvgNamespace(clone.outerHTML);
       s = s.replace(/(<g class="nq-viewport)/, rect + "$1");
       return { svg: s, w: w, h: h };
@@ -246,12 +243,12 @@
       const { svg: s, w, h } = standaloneSVG();
       const light = root.classList.contains("nq-light");
       const c = light
-        ? { bg: "#f6f8fc", text: "#1a2333", dim: "#5a6b86", accent: "#12a594", line: "#dbe3ef" }
-        : { bg: "#0f1420", text: "#e8edf6", dim: "#93a1ba", accent: "#3fd6c8", line: "#26314a" };
+        ? { bg: "#f7f6f1", text: "#14233a", dim: "#4d5f79", accent: "#b83a26", line: "#d3d6d6" }
+        : { bg: "#1d3557", text: "#f3f6fb", dim: "#bccbe2", accent: "#ffb4a2", line: "#3f5c89" };
       const W = 1200, H = 630, PAD = 56;
       const FONT = "-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif";
       const title = opts.title || "Diagram";
-      const kind = (svg.getAttribute("data-kind") === "sequence" ? "sequence diagram" : "architecture diagram").toUpperCase();
+      const kind = { sequence: "Sequence diagram", state: "State diagram" }[svg.getAttribute("data-kind")] || "Architecture diagram";
       const areaX = PAD, areaY = 120, areaW = W - 2 * PAD, areaH = H - areaY - 64;
       const img = new Image();
       const blobUrl = URL.createObjectURL(new Blob([s], { type: "image/svg+xml" }));
@@ -262,7 +259,7 @@
         ctx.scale(2, 2);
         ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
         ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
-        ctx.fillStyle = c.dim; ctx.font = "600 15px " + FONT; ctx.fillText(kind, PAD, 56);
+        ctx.fillStyle = c.dim; ctx.font = "400 17px " + FONT; ctx.fillText(kind, PAD, 54);
         ctx.fillStyle = c.text; ctx.font = "700 34px " + FONT; ctx.fillText(title, PAD, 96);
         ctx.strokeStyle = c.line; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(PAD, 112); ctx.lineTo(W - PAD, 112); ctx.stroke();

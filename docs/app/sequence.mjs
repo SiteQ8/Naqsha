@@ -49,7 +49,7 @@ export function layoutSequence(ir) {
   ir.steps.forEach((s, i) => {
     if (s.type === "note") {
       const p = byId[s.over] || participants[0];
-      const w = Math.max(80, Math.min(220, Math.round(s.label.length * 6.6 + 26)));
+      const w = Math.max(80, Math.min(220, Math.round(s.label.length * 6.9 + 28)));
       steps.push({ id: "s" + i, type: "note", over: s.over, label: s.label, x: p.cx - w / 2, y: y - 14, w, h: NOTE_H });
       y += NOTE_H + 16;
     } else if (s.self) {
@@ -87,8 +87,8 @@ export function renderSequence(model, P) {
   );
   parts.push(
     `<defs>` +
-    `<marker id="nq-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,3 L0,6 Z" class="nq-arrowhead" fill="${P.msg}"/></marker>` +
-    `<marker id="nq-arrow-hot" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,3 L0,6 Z" class="nq-arrowhead-hot" fill="${P.hot}"/></marker>` +
+    `<marker id="nq-arrow" markerWidth="11" markerHeight="8" refX="10.5" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L11,4 L0,8 Z" class="nq-arrowhead" fill="${P.msg}"/></marker>` +
+    `<marker id="nq-arrow-hot" markerWidth="11" markerHeight="8" refX="10.5" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L11,4 L0,8 Z" class="nq-arrowhead-hot" fill="${P.hot}"/></marker>` +
     `</defs>`
   );
   parts.push(`<g class="nq-viewport">`);
@@ -101,8 +101,8 @@ export function renderSequence(model, P) {
     if (s.type === "note") {
       parts.push(
         `<g class="nq-note" data-note="${esc(s.over)}">` +
-        `<rect class="nq-note-box" fill="${P.noteFill}" stroke="${P.groupStroke}" x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="4"/>` +
-        `<text fill="${P.noteText}" font-size="11" x="${s.x + s.w / 2}" y="${s.y + s.h / 2 + 4}" text-anchor="middle">${esc(truncate(s.label, s.w, 6.6))}</text>` +
+        `<rect class="nq-note-box" fill="${P.noteFill}" x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="4"/>` +
+        `<text fill="${P.noteText}" font-size="12" x="${s.x + s.w / 2}" y="${s.y + s.h / 2 + 4}" text-anchor="middle">${esc(truncate(s.label, s.w, 6.9))}</text>` +
         `</g>`
       );
       continue;
@@ -113,19 +113,19 @@ export function renderSequence(model, P) {
       parts.push(
         `<g class="nq-msg" data-msg="${s.id}" data-from="${esc(s.from)}" data-to="${esc(s.to)}">` +
         `<path class="nq-msg-path${s.dashed ? " nq-async" : ""}" stroke="${P.msg}" stroke-width="1.7"${s.dashed ? ' stroke-dasharray="6 4"' : ""} d="${d}" fill="none" marker-end="url(#nq-arrow)"/>` +
-        (s.label ? `<text class="nq-self-label" fill="${P.edgeText}" font-size="11" x="${s.cx + r + (r < 0 ? -6 : 6)}"${r < 0 ? ' text-anchor="end"' : ""} y="${s.y + 14}">${esc(s.label)}</text>` : "") +
+        (s.label ? `<text class="nq-self-label" fill="${P.edgeText}" font-size="12" x="${s.cx + r + (r < 0 ? -6 : 6)}"${r < 0 ? ' text-anchor="end"' : ""} y="${s.y + 14}">${esc(s.label)}</text>` : "") +
         `</g>`
       );
       continue;
     }
     const mid = (s.x1 + s.x2) / 2;
-    const lw = s.label ? s.label.length * 6.6 + 10 : 0;
+    const lw = s.label ? s.label.length * 6.9 + 10 : 0;
     parts.push(
       `<g class="nq-msg" data-msg="${s.id}" data-from="${esc(s.from)}" data-to="${esc(s.to)}">` +
       `<path class="nq-msg-path${s.dashed ? " nq-async" : ""}" stroke="${P.msg}" stroke-width="1.7"${s.dashed ? ' stroke-dasharray="6 4"' : ""} d="M ${s.x1} ${s.y} L ${s.x2} ${s.y}" fill="none" marker-end="url(#nq-arrow)"/>` +
       (s.label
-        ? `<rect class="nq-msg-bg" fill="${P.edgeBg}" opacity="0.82" x="${mid - lw / 2}" y="${s.y - 20}" width="${lw}" height="16" rx="4"/>` +
-          `<text fill="${P.edgeText}" font-size="11" x="${mid}" y="${s.y - 8}" text-anchor="middle">${esc(s.label)}</text>`
+        ? `<rect class="nq-msg-bg" fill="${P.edgeBg}" x="${mid - lw / 2}" y="${s.y - 20}" width="${lw}" height="16" rx="4"/>` +
+          `<text fill="${P.edgeText}" font-size="12" x="${mid}" y="${s.y - 8}" text-anchor="middle">${esc(s.label)}</text>`
         : "") +
       `</g>`
     );
@@ -134,7 +134,7 @@ export function renderSequence(model, P) {
   for (const p of model.participants) {
     parts.push(
       `<g class="nq-participant" data-participant="${esc(p.id)}">` +
-      `<rect class="nq-pbox" fill="${P.nodeFill}" stroke="${P.nodeStroke}" stroke-width="1.5" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="8"/>` +
+      `<rect class="nq-pbox" fill="${P.nodeFill}" stroke="${P.nodeStroke}" stroke-width="1.5" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="4"/>` +
       `<text class="nq-plabel" fill="${P.nodeText}" font-size="13" font-weight="500" x="${p.cx}" y="${p.y + p.h / 2 + 4}" text-anchor="middle">${esc(truncate(p.label, p.w))}</text>` +
       `</g>`
     );

@@ -1,9 +1,6 @@
-// Render a laid out graph to SVG. The SVG carries data attributes (a node's id,
-// an edge's endpoints) so the viewer can wire interaction without re-deriving the
-// graph, and CSS classes so one stylesheet themes it in dark and light. It also
-// writes literal colors from a palette as presentation attributes, which the
-// stylesheet overrides when present and which let a stylesheet free copy, such as
-// a share card, still render in any tool.
+// Render a laid out graph to SVG. A node carries its id and an edge its two ends as data attributes, so the viewer
+// can trace a path without the source. Classes let the stylesheet set the theme; the colours are written on the shapes
+// too, for copies that travel without it, such as a share card.
 
 import { palette } from "./theme.mjs";
 
@@ -19,27 +16,28 @@ function truncate(label, w) {
   return label.slice(0, Math.max(1, max - 1)) + "\u2026";
 }
 
-function nodeShape(n, P) {
+export function nodeShape(n, P, stroke = P.nodeStroke) {
   const { x, y, w, h, shape } = n;
-  const stroke = P.shape[shape] || P.nodeStroke;
   const base = `class="nq-shape" fill="${P.nodeFill}" stroke="${stroke}" stroke-width="1.5"`;
   if (shape === "round" || shape === "actor") {
     const r = h / 2;
     return `<rect ${base} x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" ry="${r}"/>`;
   }
   if (shape === "store") {
-    return `<rect ${base} x="${x}" y="${y}" width="${w}" height="${h}" rx="6" ry="6"/>` +
-      `<path class="nq-shape-line" stroke="${stroke}" stroke-width="1.3" fill="none" d="M ${x + 6} ${y + 9} q ${(w - 12) / 2} 8 ${w - 12} 0"/>`;
+    const r = w / 2;
+    return `<path ${base} d="M ${x} ${y + 6} a ${r} 6 0 0 1 ${w} 0 v ${h - 12} a ${r} 6 0 0 1 ${-w} 0 Z"/>` +
+      `<path class="nq-shape-line" stroke="${stroke}" stroke-width="1.3" fill="none" d="M ${x} ${y + 6} a ${r} 6 0 0 0 ${w} 0"/>`;
   }
   if (shape === "queue") {
-    return `<rect ${base} x="${x}" y="${y}" width="${w}" height="${h}" rx="6" ry="6"/>` +
-      `<line class="nq-shape-line" stroke="${stroke}" stroke-width="1.3" x1="${x + w - 12}" y1="${y}" x2="${x + w - 12}" y2="${y + h}"/>`;
+    const at = [8, 14].map((d) => `M ${x + w - d} ${y} v ${h}`).join(" ");
+    return `<rect ${base} x="${x}" y="${y}" width="${w}" height="${h}" rx="4" ry="4"/>` +
+      `<path class="nq-shape-line" stroke="${stroke}" stroke-width="1.3" fill="none" d="${at}"/>`;
   }
   if (shape === "diamond") {
     const cx = x + w / 2, cy = y + h / 2;
     return `<polygon ${base} points="${cx},${y} ${x + w},${cy} ${cx},${y + h} ${x},${cy}"/>`;
   }
-  return `<rect ${base} x="${x}" y="${y}" width="${w}" height="${h}" rx="9" ry="9"/>`;
+  return `<rect ${base} x="${x}" y="${y}" width="${w}" height="${h}" rx="4" ry="4"/>`;
 }
 
 export function renderSVG(model, P) {
@@ -51,10 +49,10 @@ export function renderSVG(model, P) {
   );
   parts.push(
     `<defs>` +
-    `<marker id="nq-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="userSpaceOnUse">` +
-    `<path d="M0,0 L8,3 L0,6 Z" class="nq-arrowhead" fill="${P.edge}"/></marker>` +
-    `<marker id="nq-arrow-hot" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="userSpaceOnUse">` +
-    `<path d="M0,0 L8,3 L0,6 Z" class="nq-arrowhead-hot" fill="${P.hot}"/></marker>` +
+    `<marker id="nq-arrow" markerWidth="11" markerHeight="8" refX="10.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">` +
+    `<path d="M0,0 L11,4 L0,8 Z" class="nq-arrowhead" fill="${P.edge}"/></marker>` +
+    `<marker id="nq-arrow-hot" markerWidth="11" markerHeight="8" refX="10.5" refY="4" orient="auto" markerUnits="userSpaceOnUse">` +
+    `<path d="M0,0 L11,4 L0,8 Z" class="nq-arrowhead-hot" fill="${P.hot}"/></marker>` +
     `</defs>`
   );
 
@@ -63,8 +61,8 @@ export function renderSVG(model, P) {
   for (const g of model.groups) {
     parts.push(
       `<g class="nq-group" data-group="${esc(g.id)}">` +
-      `<rect class="nq-group-box" fill="${P.groupFill}" stroke="${P.groupStroke}" stroke-dasharray="5 4" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="12"/>` +
-      `<text class="nq-group-label" fill="${P.groupText}" font-size="11" font-weight="600" x="${g.x + 12}" y="${g.y + 16}">${esc(g.label)}</text>` +
+      `<rect class="nq-group-box" fill="${P.groupFill}" stroke="${P.groupStroke}" stroke-dasharray="5 4" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="4"/>` +
+      `<text class="nq-group-label" fill="${P.groupText}" font-size="12" font-weight="600" x="${g.x + 12}" y="${g.y + 19}">${esc(g.label)}</text>` +
       `</g>`
     );
   }
@@ -74,8 +72,8 @@ export function renderSVG(model, P) {
       `<g class="nq-edge" data-edge="${e.id}" data-from="${esc(e.from)}" data-to="${esc(e.to)}">` +
       `<path class="nq-edge-path" stroke="${P.edge}" stroke-width="1.6" d="${e.d}" fill="none" marker-end="url(#nq-arrow)"/>` +
       (e.label
-        ? `<g class="nq-edge-label"><rect class="nq-edge-label-bg" fill="${P.edgeBg}" opacity="0.82" x="${e.mx - e.label.length * 3.4 - 5}" y="${e.my - 9}" width="${e.label.length * 6.8 + 10}" height="17" rx="4"/>` +
-          `<text fill="${P.edgeText}" font-size="11" x="${e.mx}" y="${e.my + 3}" text-anchor="middle">${esc(e.label)}</text></g>`
+        ? `<g class="nq-edge-label"><rect class="nq-edge-label-bg" fill="${P.edgeBg}" x="${e.mx - e.label.length * 3.4 - 5}" y="${e.my - 9}" width="${e.label.length * 6.8 + 10}" height="17" rx="4"/>` +
+          `<text fill="${P.edgeText}" font-size="12" x="${e.mx}" y="${e.my + 4}" text-anchor="middle">${esc(e.label)}</text></g>`
         : "") +
       `</g>`
     );
@@ -85,7 +83,7 @@ export function renderSVG(model, P) {
     parts.push(
       `<g class="nq-node" data-node="${esc(n.id)}" data-shape="${esc(n.shape)}">` +
       nodeShape(n, P) +
-      `<text class="nq-node-label" fill="${P.nodeText}" font-size="13" font-weight="500" x="${n.cx}" y="${n.cy + 4}" text-anchor="middle">${esc(truncate(n.label, n.w))}</text>` +
+      `<text class="nq-node-label" fill="${P.nodeText}" font-size="13" font-weight="500" x="${n.shape === "queue" ? n.cx - 6 : n.cx}" y="${n.cy + (n.shape === "store" ? 7 : 4)}" text-anchor="middle">${esc(truncate(n.label, n.w))}</text>` +
       `</g>`
     );
   }

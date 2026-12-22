@@ -1,8 +1,5 @@
-// Assemble one self contained HTML file: the diagram, the stylesheet, and the
-// viewer all inlined, with a small bootstrap that wires the toolbar. The result
-// opens anywhere with no server and no network. Node only, because it reads the
-// shared assets from disk; the engine it renders with is the same one the
-// browser uses.
+// One HTML file with the diagram, the stylesheet and the viewer inside it, so it opens anywhere without a server or a
+// network. It reads the stylesheet and the viewer from docs/app, the same files the page uses.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -24,13 +21,13 @@ export function toCard(model, svg, options) {
   const W = 1200, H = 630, PAD = 56;
   const FONT = "-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif";
   const title = model.title || options.title || "Diagram";
-  const kindLabel = (model.kind === "sequence" ? "sequence diagram" : model.kind === "state" ? "state diagram" : "architecture diagram").toUpperCase();
+  const kindLabel = (model.kind === "sequence" ? "sequence diagram" : model.kind === "state" ? "state diagram" : "architecture diagram").replace(/^./, (c) => c.toUpperCase());
   const dw = model.width, dh = model.height;
   const areaX = PAD, areaY = 120, areaW = W - 2 * PAD, areaH = H - areaY - 64;
   const inner = svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${FONT}">
 <rect width="${W}" height="${H}" fill="${P.bg}"/>
-<text x="${PAD}" y="56" fill="${P.dim}" font-size="15" letter-spacing="2">${esc(kindLabel)}</text>
+<text x="${PAD}" y="54" fill="${P.dim}" font-size="17">${esc(kindLabel)}</text>
 <text x="${PAD}" y="96" fill="${P.text}" font-size="34" font-weight="700">${esc(title)}</text>
 <line x1="${PAD}" y1="112" x2="${W - PAD}" y2="112" stroke="${P.line}" stroke-width="1"/>
 <svg x="${areaX}" y="${areaY}" width="${areaW}" height="${areaH}" viewBox="0 0 ${dw} ${dh}" preserveAspectRatio="xMidYMid meet">${inner}</svg>
@@ -47,30 +44,33 @@ export function toHTML(model, svg, options) {
   const light = options.theme === "light";
   const adj = JSON.stringify(model.adj || { out: {}, in: {} });
   const isDiff = model.kind === "diff";
-  const hint = model.kind === "sequence" ? "click a participant to trace its messages" : model.kind === "state" ? "click a state to trace where it leads" : "click a node to trace its reach";
+  const hint = model.kind === "sequence" ? "Click a participant to see its messages." : model.kind === "state" ? "Click a state to see where it leads." : "Click a node to trace what it reaches.";
   const diffControls = isDiff ? `
-      <span class="nq-mode-group">
-        <button class="nq-btn nq-mode-btn" id="nq-m-before" title="Before this change">Before</button>
-        <button class="nq-btn nq-mode-btn" id="nq-m-after" title="After this change">After</button>
-        <button class="nq-btn nq-mode-btn nq-on" id="nq-m-delta" title="Everything, colored">Delta</button>
-      </span>
-      <span class="nq-legend"><span><i class="nq-lg-add"></i>added</span><span><i class="nq-lg-rem"></i>removed</span><span><i class="nq-lg-chg"></i>changed</span></span>` : "";
+  <span class="nq-set" role="group" aria-label="What to show">
+    <button class="nq-btn nq-mode-btn" id="nq-m-before">Before</button>
+    <button class="nq-btn nq-mode-btn" id="nq-m-after">After</button>
+    <button class="nq-btn nq-mode-btn nq-on" id="nq-m-delta" title="Both, with the difference in colour">Delta</button>
+  </span>
+  <span class="nq-legend"><span><i class="nq-lg-add"></i>added</span><span><i class="nq-lg-rem"></i>removed</span><span><i class="nq-lg-chg"></i>changed</span></span>` : "";
 
-  const toolbar = `
-    <div class="nq-toolbar">
-      <span class="nq-title">${esc(title)}</span>${diffControls}
-      <input id="nq-search" class="nq-search" type="text" placeholder="Search nodes  /" spellcheck="false">
-      <button class="nq-btn" id="nq-theme" title="Toggle theme (T)">Theme</button>
-      <button class="nq-btn" id="nq-zout" title="Zoom out (-)">&#8722;</button>
-      <button class="nq-btn" id="nq-zin" title="Zoom in (+)">&#43;</button>
-      <button class="nq-btn" id="nq-zreset" title="Reset view (0)">Reset</button>
-      <button class="nq-btn" id="nq-svg" title="Export SVG">SVG</button>
-      <button class="nq-btn" id="nq-png" title="Export PNG">PNG</button>
-      <button class="nq-btn" id="nq-flow" title="Animate flow (F)">Flow</button>
-      <button class="nq-btn" id="nq-card" title="Export a 1200 by 630 share image">Card</button>
-      <span class="nq-spacer"></span>
-      <span class="nq-hint">${esc(hint)}</span>
-    </div>`;
+  const toolbar = `<div class="nq-toolbar">
+  <span class="nq-title">${esc(title)}</span>${diffControls}
+  <input id="nq-search" class="nq-search" type="search" placeholder="Search" title="Search (/)" aria-label="Search the diagram" spellcheck="false">
+  <span class="nq-set" role="group" aria-label="Zoom">
+    <button class="nq-btn" id="nq-zout" title="Zoom out (-)" aria-label="Zoom out">&#8722;</button>
+    <button class="nq-btn" id="nq-zin" title="Zoom in (+)" aria-label="Zoom in">&#43;</button>
+    <button class="nq-btn" id="nq-zreset" title="Reset view (0)">Reset</button>
+  </span>
+  <button class="nq-btn" id="nq-theme" title="Dark or light (T)">Theme</button>
+  <button class="nq-btn" id="nq-flow" title="Move the arrows (F)">Flow</button>
+  <span class="nq-spacer"></span>
+  <span class="nq-set" role="group" aria-label="Save"><span class="nq-set-name">Save</span>
+    <button class="nq-btn" id="nq-svg">SVG</button>
+    <button class="nq-btn" id="nq-png">PNG</button>
+    <button class="nq-btn" id="nq-card" title="A 1200 by 630 picture to share">Card</button>
+  </span>
+  <span class="nq-hint">${esc(hint)}</span>
+</div>`;
 
   return `<!doctype html>
 <html lang="en">
@@ -81,14 +81,14 @@ export function toHTML(model, svg, options) {
 <meta name="generator" content="Naqsha">
 <style>
 html,body{margin:0;height:100%}
-body{background:var(--nq-bg);color:var(--nq-text);font:14px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;padding:12px}
+body{font:15px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
 ${css}
 </style>
 </head>
 <body>
 <div id="nq-root" class="nq-app${light ? " nq-light" : ""}">
 ${toolbar}
-<div class="nq-stage">${svg}</div>
+<div class="nq-stage" style="--nq-w:${Math.round(model.width)}px">${svg}</div>
 </div>
 <script>${viewer}</script>
 <script>

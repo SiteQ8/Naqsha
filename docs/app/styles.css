@@ -1,112 +1,121 @@
-/* Naqsha styles. One stylesheet themes the diagram and the surrounding page, in
-   dark (default) and light. The diagram rules are scoped to .nq-svg so the same
-   look appears in a generated standalone file and in the playground. */
+/* The drawing and its toolbar, in the two themes. This file is copied into every rendered diagram and is used by the page
+   as well, so a diagram looks the same in both. */
 
 :root {
-  --nq-bg: #0f1420;
-  --nq-panel: #151d2e;
-  --nq-line: #26314a;
-  --nq-text: #e8edf6;
-  --nq-dim: #93a1ba;
-  --nq-node-fill: #182234;
-  --nq-node-stroke: #3a5580;
-  --nq-node-text: #eaf0f9;
-  --nq-edge: #5c6f95;
-  --nq-edge-text: #9aa8c4;
-  --nq-edge-bg: #131b2b;
-  --nq-group-fill: rgba(96,132,220,0.06);
-  --nq-group-stroke: rgba(120,150,220,0.28);
-  --nq-group-text: #8ea0c4;
-  --nq-hot: #5a86ff;
-  --nq-hot-2: #3fd6c8;
-  --nq-accent: #3fd6c8;
-  --nq-added: #46c07a;
-  --nq-removed: #e5647d;
-  --nq-changed: #e0b13a;
-  --nq-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  --nq-bg: #1d3557;
+  --nq-panel: #16294a;
+  --nq-line: #3f5c89;
+  --nq-text: #f3f6fb;
+  --nq-dim: #bccbe2;
+  --nq-node-fill: #27456f;
+  --nq-node-stroke: #c3d3ec;
+  --nq-node-text: #ffffff;
+  --nq-edge: #94acd2;
+  --nq-edge-text: #d3deef;
+  --nq-edge-bg: #1d3557;
+  --nq-group-stroke: #7892bd;
+  --nq-group-text: #d3deef;
+  --nq-lifeline: #6f8ab6;
+  --nq-msg: #a9bedf;
+  --nq-note-fill: #355685;
+  --nq-hot: #ffb4a2;
+  --nq-accent: #ffb4a2;
+  --nq-added: #86dca9;
+  --nq-removed: #ff8a94;
+  --nq-changed: #ffd166;
 }
 .nq-light {
-  --nq-bg: #f6f8fc;
+  --nq-bg: #f7f6f1;
   --nq-panel: #ffffff;
-  --nq-line: #dbe3ef;
-  --nq-text: #1a2333;
-  --nq-dim: #5a6b86;
+  --nq-line: #d3d6d6;
+  --nq-text: #14233a;
+  --nq-dim: #4d5f79;
   --nq-node-fill: #ffffff;
-  --nq-node-stroke: #b7c4dc;
-  --nq-node-text: #1a2333;
-  --nq-edge: #9fb0cc;
-  --nq-edge-text: #5a6b86;
-  --nq-edge-bg: #ffffff;
-  --nq-group-fill: rgba(90,134,255,0.05);
-  --nq-group-stroke: rgba(90,134,255,0.26);
-  --nq-group-text: #566a8e;
-  --nq-hot: #2f6bff;
-  --nq-hot-2: #12a594;
-  --nq-accent: #12a594;
-  --nq-added: #1a9e5f;
-  --nq-removed: #d6455f;
-  --nq-changed: #b1841a;
-  --nq-shadow: 0 1px 2px rgba(20,40,80,0.10);
+  --nq-node-stroke: #1d3557;
+  --nq-node-text: #14233a;
+  --nq-edge: #5b7193;
+  --nq-edge-text: #3d4f6b;
+  --nq-edge-bg: #f7f6f1;
+  --nq-group-stroke: #8b9db8;
+  --nq-group-text: #3d4f6b;
+  --nq-lifeline: #a9b6ca;
+  --nq-msg: #4c6286;
+  --nq-note-fill: #e4e9f1;
+  --nq-hot: #b83a26;
+  --nq-accent: #b83a26;
+  --nq-added: #1a7f4b;
+  --nq-removed: #b3203f;
+  --nq-changed: #8a5a00;
 }
 
 /* ---- the diagram ---- */
 .nq-svg { display: block; width: 100%; height: 100%; background: var(--nq-bg); }
-.nq-group-box { fill: var(--nq-group-fill); stroke: var(--nq-group-stroke); stroke-dasharray: 5 4; }
-.nq-group-label { fill: var(--nq-group-text); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.nq-group-box { fill: none; stroke: var(--nq-group-stroke); stroke-dasharray: 5 4; }
+.nq-group-label { fill: var(--nq-group-text); font-size: 12px; font-weight: 600; }
 
 .nq-edge-path { stroke: var(--nq-edge); stroke-width: 1.6; }
 .nq-arrowhead { fill: var(--nq-edge); }
 .nq-arrowhead-hot { fill: var(--nq-hot); }
-.nq-edge-label text { fill: var(--nq-edge-text); font-size: 11px; }
-.nq-edge-label-bg { fill: var(--nq-edge-bg); opacity: .82; }
+.nq-arrowhead-added { fill: var(--nq-added); }
+.nq-arrowhead-removed { fill: var(--nq-removed); }
+.nq-arrowhead-changed { fill: var(--nq-changed); }
+.nq-edge-label text { fill: var(--nq-edge-text); font-size: 12px; }
+.nq-edge-label-bg { fill: var(--nq-edge-bg); }
 
-.nq-shape { fill: var(--nq-node-fill); stroke: var(--nq-node-stroke); stroke-width: 1.5; filter: drop-shadow(var(--nq-shadow)); }
+.nq-shape { fill: var(--nq-node-fill); stroke: var(--nq-node-stroke); stroke-width: 1.5; }
 .nq-shape-line { stroke: var(--nq-node-stroke); stroke-width: 1.3; }
 .nq-node-label { fill: var(--nq-node-text); font-size: 13px; font-weight: 500; }
-.nq-node[data-shape="store"] .nq-shape { stroke: #a78bff; }
-.nq-node[data-shape="queue"] .nq-shape { stroke: #3fd6c8; }
-.nq-node[data-shape="actor"] .nq-shape { stroke: #5a86ff; }
-.nq-node[data-shape="diamond"] .nq-shape { stroke: #ffcb61; }
 .nq-node { cursor: pointer; }
 
 /* focus and search states, toggled by the viewer on the svg root */
 .nq-svg.nq-focusing .nq-node:not(.nq-hot) { opacity: .22; }
 .nq-svg.nq-focusing .nq-edge:not(.nq-hot) { opacity: .12; }
 .nq-svg.nq-focusing .nq-group { opacity: .5; }
-.nq-node.nq-hot .nq-shape { stroke: var(--nq-hot); stroke-width: 2.2; }
+.nq-node.nq-hot :is(.nq-shape, .nq-shape-line) { stroke: var(--nq-hot); stroke-width: 2.2; }
 .nq-node.nq-seed .nq-shape { stroke: var(--nq-hot); stroke-width: 2.6; fill: color-mix(in srgb, var(--nq-hot) 14%, var(--nq-node-fill)); }
 .nq-edge.nq-hot .nq-edge-path { stroke: var(--nq-hot); stroke-width: 2.4; }
 
 .nq-svg.nq-searching .nq-node:not(.nq-match) { opacity: .18; }
 .nq-svg.nq-searching .nq-edge { opacity: .12; }
-.nq-node.nq-match .nq-shape { stroke: var(--nq-hot-2); stroke-width: 2.2; }
+.nq-node.nq-match .nq-shape { stroke: var(--nq-hot); stroke-width: 2.2; }
 
-/* ---- toolbar shared by the standalone file and the playground ---- */
-.nq-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; background: var(--nq-panel); border: 1px solid var(--nq-line); border-radius: 10px; }
-.nq-toolbar .nq-title { font-weight: 650; color: var(--nq-text); margin-right: 6px; }
-.nq-btn { background: transparent; color: var(--nq-text); border: 1px solid var(--nq-line); border-radius: 7px; padding: 5px 10px; font-size: 12.5px; cursor: pointer; font-family: inherit; }
-.nq-btn:hover { border-color: var(--nq-accent); }
-.nq-search { background: var(--nq-bg); color: var(--nq-text); border: 1px solid var(--nq-line); border-radius: 7px; padding: 5px 10px; font-size: 12.5px; min-width: 150px; font-family: inherit; }
+/* ---- the toolbar and the frame around the drawing ---- */
+.nq-app { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--nq-bg); color: var(--nq-text); }
+.nq-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; background: var(--nq-panel); border-bottom: 1px solid var(--nq-line); font-size: 14px; }
+.nq-title { font-weight: 600; font-size: 16px; }
+.nq-search { width: 180px; height: 38px; padding: 0 12px; border: 1px solid var(--nq-line); border-radius: 5px; background: var(--nq-bg); color: var(--nq-text); font: inherit; font-size: 14px; }
+.nq-search::placeholder { color: var(--nq-dim); opacity: 1; }
+.nq-set { display: inline-flex; align-items: center; }
+.nq-set-name { margin-inline-end: 10px; color: var(--nq-dim); }
+.nq-btn { height: 38px; min-width: 38px; padding: 0 12px; border: 1px solid var(--nq-line); border-radius: 5px; background: transparent; color: var(--nq-text); font: inherit; font-size: 14px; cursor: pointer; }
+.nq-btn:hover { background: var(--nq-bg); }
+.nq-btn:active { opacity: .8; }
+.nq-btn.nq-on { border-color: var(--nq-accent); color: var(--nq-accent); }
+.nq-app :focus-visible { outline: 2px solid var(--nq-accent); outline-offset: 1px; }
+.nq-set .nq-btn { border-radius: 0; margin-inline-start: -1px; }
+.nq-set .nq-btn:first-of-type { border-start-start-radius: 5px; border-end-start-radius: 5px; margin-inline-start: 0; }
+.nq-set .nq-btn:last-of-type { border-start-end-radius: 5px; border-end-end-radius: 5px; }
+.nq-set .nq-btn.nq-on { position: relative; z-index: 1; }
 .nq-spacer { flex: 1; }
-.nq-hint { color: var(--nq-dim); font-size: 11.5px; }
-
-/* ---- app shell shared by the standalone file and the playground stage ---- */
-.nq-app { display: flex; flex-direction: column; gap: 10px; height: 100%; }
-.nq-stage { flex: 1; min-height: 0; border: 1px solid var(--nq-line); border-radius: 12px; overflow: hidden; background: var(--nq-bg); }
-.nq-stage .nq-svg { height: 100%; }
+.nq-hint { color: var(--nq-dim); }
+.nq-stage { flex: 1; min-height: 0; overflow: hidden; background: var(--nq-bg); }
+/* on a phone the drawing keeps a size that can be read, and the stage scrolls */
+@media (max-width: 720px) {
+  .nq-stage { overflow: auto; }
+  .nq-stage .nq-svg { width: max(100%, calc(var(--nq-w, 0px) * .85)); height: auto; min-height: 100%; }
+}
 
 /* ---- sequence diagrams ---- */
-.nq-lifeline { stroke: var(--nq-line); stroke-width: 1.4; stroke-dasharray: 4 5; cursor: pointer; }
+.nq-lifeline { stroke: var(--nq-lifeline); stroke-width: 1.4; stroke-dasharray: 4 5; cursor: pointer; }
 .nq-participant { cursor: pointer; }
-.nq-pbox { fill: var(--nq-node-fill); stroke: var(--nq-node-stroke); stroke-width: 1.5; filter: drop-shadow(var(--nq-shadow)); }
+.nq-pbox { fill: var(--nq-node-fill); stroke: var(--nq-node-stroke); stroke-width: 1.5; }
 .nq-plabel { fill: var(--nq-node-text); font-size: 13px; font-weight: 500; }
-.nq-msg-path { stroke: var(--nq-edge); stroke-width: 1.7; }
+.nq-msg-path { stroke: var(--nq-msg); stroke-width: 1.7; }
 .nq-msg-path.nq-async { stroke-dasharray: 6 4; }
-.nq-msg text { fill: var(--nq-edge-text); font-size: 11px; }
-.nq-self-label { fill: var(--nq-edge-text); font-size: 11px; }
-.nq-msg-bg { fill: var(--nq-edge-bg); opacity: .82; }
-.nq-note-box { fill: rgba(90,134,255,0.10); stroke: var(--nq-group-stroke); }
-.nq-note text { fill: var(--nq-node-text); font-size: 11px; }
+.nq-msg text { fill: var(--nq-edge-text); font-size: 12px; }
+.nq-msg-bg { fill: var(--nq-edge-bg); }
+.nq-note-box { fill: var(--nq-note-fill); stroke: none; }
+.nq-note text { fill: var(--nq-node-text); font-size: 12px; }
 
 .nq-svg.nq-focusing .nq-participant:not(.nq-hot) { opacity: .24; }
 .nq-svg.nq-focusing .nq-lifeline:not(.nq-hot) { opacity: .14; }
@@ -119,7 +128,7 @@
 .nq-svg.nq-searching .nq-participant:not(.nq-match) { opacity: .18; }
 .nq-svg.nq-searching .nq-lifeline { opacity: .14; }
 .nq-svg.nq-searching .nq-msg { opacity: .14; }
-.nq-participant.nq-match .nq-pbox { stroke: var(--nq-hot-2); stroke-width: 2.2; }
+.nq-participant.nq-match .nq-pbox { stroke: var(--nq-hot); stroke-width: 2.2; }
 
 /* ---- state machines ---- */
 .nq-initial-dot { fill: var(--nq-edge); }
@@ -128,9 +137,9 @@
 .nq-svg.nq-searching .nq-initial { opacity: .2; }
 
 /* ---- before and after diff ---- */
-.nq-node[data-status="added"] .nq-shape { stroke: var(--nq-added); }
-.nq-node[data-status="changed"] .nq-shape { stroke: var(--nq-changed); }
-.nq-node[data-status="removed"] .nq-shape { stroke: var(--nq-removed); stroke-dasharray: 5 4; }
+.nq-node[data-status="added"] :is(.nq-shape, .nq-shape-line) { stroke: var(--nq-added); }
+.nq-node[data-status="changed"] :is(.nq-shape, .nq-shape-line) { stroke: var(--nq-changed); }
+.nq-node[data-status="removed"] :is(.nq-shape, .nq-shape-line) { stroke: var(--nq-removed); stroke-dasharray: 5 4; }
 .nq-node[data-status="removed"] { opacity: .6; }
 .nq-edge[data-status="added"] .nq-edge-path { stroke: var(--nq-added); }
 .nq-edge[data-status="changed"] .nq-edge-path { stroke: var(--nq-changed); }
@@ -139,15 +148,14 @@
 .nq-svg.nq-mode-before [data-status="added"] { display: none; }
 .nq-svg.nq-mode-after [data-status="removed"] { display: none; }
 
-.nq-legend { display: flex; gap: 12px; align-items: center; }
-.nq-legend span { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--nq-dim); }
-.nq-legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; border: 1.5px solid; }
-.nq-legend .nq-lg-add { border-color: var(--nq-added); }
-.nq-legend .nq-lg-rem { border-color: var(--nq-removed); border-style: dashed; }
-.nq-legend .nq-lg-chg { border-color: var(--nq-changed); }
-.nq-mode-btn.nq-on { border-color: var(--nq-accent); color: var(--nq-text); }
+.nq-legend { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; color: var(--nq-dim); }
+.nq-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.nq-legend i { width: 22px; height: 0; border-top: 2px solid; }
+.nq-lg-add { color: var(--nq-added); }
+.nq-lg-rem { color: var(--nq-removed); border-top-style: dashed !important; }
+.nq-lg-chg { color: var(--nq-changed); }
 
-/* ---- finite motion: a flow toggle animates connections toward their arrowhead ---- */
+/* ---- the flow button sends the dashes of every connection toward its arrowhead ---- */
 @keyframes nq-flow-dash { to { stroke-dashoffset: -12; } }
 .nq-svg.nq-flow .nq-edge-path,
 .nq-svg.nq-flow .nq-msg-path {

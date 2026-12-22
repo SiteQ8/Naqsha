@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// The Naqsha command line. Turn a source file into a self contained interactive
-// diagram, print an example to start from, or serve the browser playground.
+// The Naqsha command line: render a source, print one to start from, save a card, compare two versions, or run the
+// page on this machine.
 import { readFileSync, writeFileSync, existsSync, statSync, createReadStream } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join, extname, resolve, basename } from "node:path";
@@ -26,7 +26,7 @@ node auth "Auth service" group=core
 node orders "Orders service" group=core
 node db "PostgreSQL" shape=store group=core
 node cache "Redis" shape=store group=core
-node bus "Event bus" shape=queue
+node bus "Event bus" shape=queue group=core
 
 edge users -> cdn "https"
 edge cdn -> api "cache miss"
@@ -41,19 +41,19 @@ edge bus -> orders "retry"
 function usage() {
   process.stdout.write(
 `Naqsha ${VERSION}
-Turn a text description of a system into a self contained interactive diagram.
+Draws a system from a few lines of text, in one HTML file that opens anywhere.
 
 Usage:
   naqsha render <source> [-o out.html] [--theme dark|light]   build a diagram
   naqsha example [-o file.naqsha]                             print a starter source
   naqsha card <source> [-o card.svg] [--theme dark|light]     a 1200 by 630 share image
   naqsha diff <before> <after> [-o out.html] [--theme]        show what changed between two graphs
-  naqsha serve [--port 8300] [--open]                         run the browser playground
+  naqsha serve [--port 8300] [--open]                         run the page on this machine
   naqsha version
 
 Source format (a .naqsha file):
   title My system
-  direction LR                 LR (default) or TB
+  direction LR                 LR (default), RL or TB
   group core "Core"            an optional box around related nodes
   node api "API" group=core    shape= box round store queue actor diamond
   edge api -> db "queries"     a directed connection with an optional label
@@ -143,7 +143,8 @@ function cmdExample(args) {
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-  ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png",
+  ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp",
+  ".jpg": "image/jpeg", ".woff2": "font/woff2",
   ".naqsha": "text/plain; charset=utf-8", ".txt": "text/plain; charset=utf-8",
 };
 
@@ -152,7 +153,7 @@ function cmdServe(args) {
   const port = parseInt(argValue(args, "--port") || "8300", 10);
   const server = createServer(function (req, res) {
     let p = decodeURIComponent(req.url.split("?")[0]);
-    if (p === "/" || p === "") p = "/index.html";
+    if (p === "" || p.endsWith("/")) p += "index.html";
     const full = join(docs, p.replace(/^\/+/, ""));
     if (!full.startsWith(docs) || !existsSync(full) || !statSync(full).isFile()) {
       res.writeHead(404, { "Content-Type": "text/plain" }); res.end("not found"); return;
@@ -165,7 +166,7 @@ function cmdServe(args) {
   });
   server.listen(port, "127.0.0.1", function () {
     const url = "http://127.0.0.1:" + port + "/";
-    console.log("Naqsha playground at " + url + "  (Ctrl+C to stop)");
+    console.log("Naqsha at " + url + "  (Ctrl+C to stop)");
     if (args.includes("--open")) {
       import("node:child_process").then(function (cp) {
         const cmd = process.platform === "darwin" ? "open" : process.platform === "win32" ? "start" : "xdg-open";

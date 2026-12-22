@@ -176,3 +176,46 @@ test("nested groups: a parent wraps its children, draws first, and keeps sibling
   assert.equal(parse('group a "A" parent=zzz').groups[0].parent, "", "an unknown parent is dropped");
   assert.equal(parse('group a "A" parent=b\ngroup b "B" parent=a').groups[0].parent === "" || parse('group a "A" parent=b\ngroup b "B" parent=a').groups[1].parent === "", true, "a cycle is broken");
 });
+
+// the points of a drawn curve, to ask what it passes behind
+function curve(d) {
+  const [a, b, c, e, f, g, h, i] = d.match(/-?\d+(?:\.\d+)?/g).map(Number);
+  return Array.from({ length: 41 }, (_, k) => {
+    const t = k / 40, u = 1 - t, w = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+    return [w[0] * a + w[1] * c + w[2] * f + w[3] * h, w[0] * b + w[1] * e + w[2] * g + w[3] * i];
+  });
+}
+const behind = (m, e) => m.nodes.filter((n) => n.id !== e.from && n.id !== e.to && curve(e.d).some(([x, y]) => x > n.x && x < n.x + n.w && y > n.y && y < n.y + n.h));
+
+test("no arrow of the examples runs behind a node", () => {
+  for (const f of ["payments", "cicd", "order", "system-v1", "system-v2"]) {
+    const { ir, model } = build(fs.readFileSync(new URL(`../examples/${f}.naqsha`, import.meta.url), "utf8"));
+    for (const e of model.edges) assert.deepEqual(behind(model, e).map((n) => n.id), [], `${ir.title}: ${e.from} -> ${e.to}`);
+  }
+});
+
+test("a long arrow goes around the node in its way, in each direction", () => {
+  for (const dir of ["LR", "RL", "TB"]) {
+    const m = layout(parse(`direction ${dir}\nedge a -> b\nedge b -> c\nedge a -> c "past"`));
+    assert.deepEqual(behind(m, m.edges[2]), [], dir);
+  }
+});
+
+test("two loops over the same stretch keep apart, and their labels with them", () => {
+  const m = layout(parse('edge a -> b\nedge b -> c\nedge c -> d\nedge c -> a "one"\nedge d -> a "two"'));
+  assert.ok(Math.abs(m.edges[3].my - m.edges[4].my) >= 18);
+});
+
+test("a group's frame holds the loop between its nodes, label included", () => {
+  const m = layout(parse('group g "G"\nnode a "A" group=g\nnode b "B" group=g\nedge a -> b\nedge b -> a "retry"'));
+  const g = m.groups[0], back = m.edges[1];
+  assert.ok(back.my + 9 < g.y + g.h);
+  assert.ok(curve(back.d).every(([x, y]) => x > g.x && x < g.x + g.w && y > g.y && y < g.y + g.h));
+});
+
+test("a node nothing points to stands beside what it serves", () => {
+  const m = layout(parse("edge a -> b\nedge b -> c\nedge c -> d\nedge side -> d"));
+  const at = Object.fromEntries(m.nodes.map((n) => [n.id, n.layer]));
+  assert.equal(at.a, 0);
+  assert.equal(at.side, at.c);
+});

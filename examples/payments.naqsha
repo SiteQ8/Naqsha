@@ -11,7 +11,7 @@ node auth "Auth service" group=core
 node orders "Orders service" group=core
 node db "PostgreSQL" shape=store group=core
 node cache "Redis" shape=store group=core
-node bus "Event bus" shape=queue
+node bus "Event bus" shape=queue group=core
 
 edge users -> cdn "https"
 edge cdn -> api "cache miss"

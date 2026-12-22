@@ -27,8 +27,8 @@ export function renderState(model, P) {
   );
   parts.push(
     `<defs>` +
-    `<marker id="nq-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,3 L0,6 Z" class="nq-arrowhead" fill="${P.edge}"/></marker>` +
-    `<marker id="nq-arrow-hot" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,3 L0,6 Z" class="nq-arrowhead-hot" fill="${P.hot}"/></marker>` +
+    `<marker id="nq-arrow" markerWidth="11" markerHeight="8" refX="10.5" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L11,4 L0,8 Z" class="nq-arrowhead" fill="${P.edge}"/></marker>` +
+    `<marker id="nq-arrow-hot" markerWidth="11" markerHeight="8" refX="10.5" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L11,4 L0,8 Z" class="nq-arrowhead-hot" fill="${P.hot}"/></marker>` +
     `</defs>`
   );
   parts.push(`<g class="nq-viewport">`);
@@ -39,8 +39,8 @@ export function renderState(model, P) {
       `<g class="nq-edge" data-edge="${e.id}" data-from="${esc(e.from)}" data-to="${esc(e.to)}">` +
       `<path class="nq-edge-path" stroke="${P.edge}" stroke-width="1.6"${e.dashed ? ' stroke-dasharray="6 4"' : ""} d="${e.d}" fill="none" marker-end="url(#nq-arrow)"/>` +
       (e.label
-        ? `<g class="nq-edge-label"><rect class="nq-edge-label-bg" fill="${P.edgeBg}" opacity="0.82" x="${e.mx - e.label.length * 3.4 - 5}" y="${e.my - 9}" width="${e.label.length * 6.8 + 10}" height="17" rx="4"/>` +
-          `<text fill="${P.edgeText}" font-size="11" x="${e.mx}" y="${e.my + 3}" text-anchor="middle">${esc(e.label)}</text></g>`
+        ? `<g class="nq-edge-label"><rect class="nq-edge-label-bg" fill="${P.edgeBg}" x="${e.mx - e.label.length * 3.4 - 5}" y="${e.my - 9}" width="${e.label.length * 6.8 + 10}" height="17" rx="4"/>` +
+          `<text fill="${P.edgeText}" font-size="12" x="${e.mx}" y="${e.my + 4}" text-anchor="middle">${esc(e.label)}</text></g>`
         : "") +
       `</g>`
     );
@@ -64,11 +64,11 @@ export function renderState(model, P) {
   // states
   for (const n of model.nodes) {
     const ring = n.final
-      ? `<rect class="nq-final-ring" x="${n.x + 3}" y="${n.y + 3}" width="${n.w - 6}" height="${n.h - 6}" rx="8" fill="none" stroke="${P.nodeStroke}" stroke-width="1"/>`
+      ? `<rect class="nq-final-ring" x="${n.x + 3}" y="${n.y + 3}" width="${n.w - 6}" height="${n.h - 6}" rx="9" fill="none" stroke="${P.nodeStroke}" stroke-width="1"/>`
       : "";
     parts.push(
       `<g class="nq-node" data-node="${esc(n.id)}" data-shape="round"${n.final ? ' data-final="1"' : ""}>` +
-      `<rect class="nq-shape" fill="${P.nodeFill}" stroke="${P.nodeStroke}" stroke-width="1.5" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="11"/>` +
+      `<rect class="nq-shape" fill="${P.nodeFill}" stroke="${P.nodeStroke}" stroke-width="1.5" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="12"/>` +
       ring +
       `<text class="nq-node-label" fill="${P.nodeText}" font-size="13" font-weight="500" x="${n.cx}" y="${n.cy + 4}" text-anchor="middle">${esc(truncate(n.label, n.w))}</text>` +
       `</g>`

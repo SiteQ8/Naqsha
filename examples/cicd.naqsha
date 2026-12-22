@@ -7,16 +7,15 @@ node build "Build"
 node test "Test suite"
 node scan "Security scan"
 node stage "Staging"
-node approve "Manual approval" shape=diamond
+node approve "Approval" shape=diamond
 node prod "Production"
-node rollback "Rollback" shape=diamond
 
 edge dev -> pr "push"
 edge pr -> build
 edge build -> test
-edge test -> scan
-edge scan -> stage "deploy"
+edge build -> scan
+edge test -> stage
+edge scan -> stage
 edge stage -> approve
 edge approve -> prod "release"
-edge prod -> rollback "on failure"
-edge rollback -> stage "redeploy"
+edge prod -> stage "roll back"
