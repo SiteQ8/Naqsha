@@ -1,10 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { parse } from "../docs/app/parse.mjs";
 import { diffGraphs, renderDiff } from "../docs/app/diff.mjs";
 import { layout } from "../docs/app/layout.mjs";
 import { buildDiff } from "../docs/app/engine.mjs";
+import { toHTML } from "../bin/html.mjs";
+
+const cli = fileURLToPath(new URL("../bin/naqsha.mjs", import.meta.url));
+const sample = (name) => fileURLToPath(new URL(`../examples/${name}.naqsha`, import.meta.url));
 
 const V1 = `title P
 node a "A"
@@ -63,4 +72,17 @@ test("renderDiff writes a status on every node and edge", () => {
   assert.ok(svg.includes('data-status="removed"'));
   assert.ok(svg.includes('data-status="changed"'));
   assert.ok(svg.includes('data-status="kept"'));
+});
+
+test("the command counts the arrows that were renamed as well", () => {
+  const run = spawnSync(process.execPath, [cli, "diff", sample("system-v1"), sample("system-v2"), "-o", join(mkdtempSync(join(tmpdir(), "naqsha-")), "change.html")], { encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /nodes: 2 added, 0 removed, 0 renamed; edges: 3 added, 1 removed, 1 renamed/);
+});
+
+test("a comparison calls its three views and three colours what the README calls them", () => {
+  const { model, svg } = buildDiff(V1, V2);
+  const html = toHTML(model, svg, {});
+  assert.deepEqual([...html.matchAll(/nq-mode-btn[^>]*>([^<]+)</g)].map((m) => m[1]), ["Before", "After", "Both"]);
+  assert.deepEqual([...html.matchAll(/<\/i>([^<]+)</g)].map((m) => m[1]), ["added", "removed", "renamed"]);
 });

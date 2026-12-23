@@ -6,7 +6,7 @@
 // attribute and a literal color, which lets the viewer switch between a before,
 // an after, and a delta view, and lets a card render the delta anywhere.
 
-import { nodeShape } from "./render.mjs";
+import { nodeShape, frames, frameNames } from "./render.mjs";
 import { palette } from "./theme.mjs";
 
 function esc(s) {
@@ -19,7 +19,7 @@ function truncate(label, w) {
 
 export function diffGraphs(before, after) {
   if (before.type !== "graph" || after.type !== "graph") {
-    throw new Error("diff supports graph diagrams; both sources must be graphs");
+    throw new Error("a comparison supports graphs only, so both files must hold one");
   }
   const bN = new Map(before.nodes.map((n) => [n.id, n]));
   const aN = new Map(after.nodes.map((n) => [n.id, n]));
@@ -76,14 +76,7 @@ export function renderDiff(model, P) {
   );
   parts.push(`<g class="nq-viewport">`);
 
-  for (const g of model.groups) {
-    parts.push(
-      `<g class="nq-group" data-group="${esc(g.id)}">` +
-      `<rect class="nq-group-box" fill="${P.groupFill}" stroke="${P.groupStroke}" stroke-dasharray="5 4" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="4"/>` +
-      `<text class="nq-group-label" fill="${P.groupText}" font-size="12" font-weight="600" x="${g.x + 12}" y="${g.y + 19}">${esc(g.label)}</text>` +
-      `</g>`
-    );
-  }
+  parts.push(frames(model, P));
 
   for (const e of model.edges) {
     const stroke = statusStroke[e.status] || P.edge;
@@ -93,12 +86,14 @@ export function renderDiff(model, P) {
       `<g class="nq-edge" data-edge="${e.id}" data-from="${esc(e.from)}" data-to="${esc(e.to)}" data-status="${e.status}">` +
       `<path class="nq-edge-path" stroke="${stroke}" stroke-width="1.7"${dash} d="${e.d}" fill="none" marker-end="${tip}" data-tip="${tip}"/>` +
       (e.label
-        ? `<g class="nq-edge-label"><rect class="nq-edge-label-bg" fill="${P.edgeBg}" x="${e.mx - e.label.length * 3.4 - 5}" y="${e.my - 9}" width="${e.label.length * 6.8 + 10}" height="17" rx="4"/>` +
+        ? `<g class="nq-edge-label"><rect class="nq-edge-label-bg" fill="${P.edgeBg}" x="${e.mx - e.label.length * 3.4 - 5}" y="${e.my - 9}" width="${e.label.length * 6.8 + 10}" height="17" rx="1"/>` +
           `<text fill="${P.edgeText}" font-size="12" x="${e.mx}" y="${e.my + 4}" text-anchor="middle">${esc(e.label)}</text></g>`
         : "") +
       `</g>`
     );
   }
+
+  parts.push(frameNames(model, P));
 
   for (const n of model.nodes) {
     const stroke = statusStroke[n.status] || P.nodeStroke;

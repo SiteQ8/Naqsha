@@ -30,14 +30,28 @@ export function nodeShape(n, P, stroke = P.nodeStroke) {
   }
   if (shape === "queue") {
     const at = [8, 14].map((d) => `M ${x + w - d} ${y} v ${h}`).join(" ");
-    return `<rect ${base} x="${x}" y="${y}" width="${w}" height="${h}" rx="4" ry="4"/>` +
+    return `<rect ${base} x="${x}" y="${y}" width="${w}" height="${h}" rx="2" ry="2"/>` +
       `<path class="nq-shape-line" stroke="${stroke}" stroke-width="1.3" fill="none" d="${at}"/>`;
   }
   if (shape === "diamond") {
     const cx = x + w / 2, cy = y + h / 2;
     return `<polygon ${base} points="${cx},${y} ${x + w},${cy} ${cx},${y + h} ${x},${cy}"/>`;
   }
-  return `<rect ${base} x="${x}" y="${y}" width="${w}" height="${h}" rx="4" ry="4"/>`;
+  return `<rect ${base} x="${x}" y="${y}" width="${w}" height="${h}" rx="2" ry="2"/>`;
+}
+
+// the frames go under everything. Their names go over the arrows, on the side the reading begins from, and cut a gap in any
+// line that would run through them
+export function frames(model, P) {
+  return model.groups.map((g) =>
+    `<g class="nq-group" data-group="${esc(g.id)}">` +
+    `<rect class="nq-group-box" fill="${P.groupFill}" stroke="${P.groupStroke}" stroke-dasharray="5 4" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="2"/></g>`).join("");
+}
+export function frameNames(model, P) {
+  const rl = model.direction === "RL";
+  return model.groups.map((g) =>
+    `<g class="nq-group" data-group="${esc(g.id)}">` +
+    `<text class="nq-group-label" fill="${P.groupText}" stroke="${P.bg}" stroke-width="6" stroke-linejoin="round" paint-order="stroke" font-size="12" font-weight="600" x="${rl ? g.x + g.w - 12 : g.x + 12}" y="${g.y + 19}"${rl ? ' text-anchor="end"' : ""}>${esc(g.label)}</text></g>`).join("");
 }
 
 export function renderSVG(model, P) {
@@ -58,26 +72,21 @@ export function renderSVG(model, P) {
 
   parts.push(`<g class="nq-viewport">`);
 
-  for (const g of model.groups) {
-    parts.push(
-      `<g class="nq-group" data-group="${esc(g.id)}">` +
-      `<rect class="nq-group-box" fill="${P.groupFill}" stroke="${P.groupStroke}" stroke-dasharray="5 4" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="4"/>` +
-      `<text class="nq-group-label" fill="${P.groupText}" font-size="12" font-weight="600" x="${g.x + 12}" y="${g.y + 19}">${esc(g.label)}</text>` +
-      `</g>`
-    );
-  }
+  parts.push(frames(model, P));
 
   for (const e of model.edges) {
     parts.push(
       `<g class="nq-edge" data-edge="${e.id}" data-from="${esc(e.from)}" data-to="${esc(e.to)}">` +
       `<path class="nq-edge-path" stroke="${P.edge}" stroke-width="1.6" d="${e.d}" fill="none" marker-end="url(#nq-arrow)"/>` +
       (e.label
-        ? `<g class="nq-edge-label"><rect class="nq-edge-label-bg" fill="${P.edgeBg}" x="${e.mx - e.label.length * 3.4 - 5}" y="${e.my - 9}" width="${e.label.length * 6.8 + 10}" height="17" rx="4"/>` +
+        ? `<g class="nq-edge-label"><rect class="nq-edge-label-bg" fill="${P.edgeBg}" x="${e.mx - e.label.length * 3.4 - 5}" y="${e.my - 9}" width="${e.label.length * 6.8 + 10}" height="17" rx="1"/>` +
           `<text fill="${P.edgeText}" font-size="12" x="${e.mx}" y="${e.my + 4}" text-anchor="middle">${esc(e.label)}</text></g>`
         : "") +
       `</g>`
     );
   }
+
+  parts.push(frameNames(model, P));
 
   for (const n of model.nodes) {
     parts.push(

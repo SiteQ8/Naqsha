@@ -231,3 +231,82 @@ site -> pay`));
   const at = Object.fromEntries(m.nodes.map((n) => [n.id, n]));
   assert.equal(Math.sign(at.customer.cy - at.admin.cy), Math.sign(at.site.cy - at.panel.cy));
 });
+
+const ZONES = `group dmz "DMZ"
+group staff "Staff network"
+group app "Applications"
+group data "Data"
+node applicant "Applicant" shape=actor
+node waf "Web firewall" group=dmz
+node portal "Portal" group=dmz
+node clerk "Clerk" shape=actor
+node office "Staff system" group=staff
+node service "Licence service" group=app
+node db "Register" group=data shape=store
+node files "Documents" group=data shape=store
+applicant -> waf "443"
+waf -> portal "443"
+clerk -> office "443"
+portal -> service "8443"
+office -> service "8443"
+service -> db "5432"
+service -> files "443"`;
+const apart = (p, q, gap = 0) => p.x + p.w + gap <= q.x || q.x + q.w + gap <= p.x || p.y + p.h + gap <= q.y || q.y + q.h + gap <= p.y;
+
+test("two frames never cover each other, nor a node of neither, in each direction", () => {
+  for (const direction of ["LR", "RL", "TB"]) {
+    const m = layout(parse(ZONES + "\ndirection " + direction));
+    m.groups.forEach((g, i) => {
+      for (const o of m.groups.slice(i + 1)) assert.ok(apart(g, o), `${direction}: ${g.id} covers ${o.id}`);
+      for (const n of m.nodes) if (n.group !== g.id) assert.ok(apart(g, n), `${direction}: ${g.id} covers ${n.id}`);
+    });
+    m.nodes.forEach((n, i) => { for (const o of m.nodes.slice(i + 1)) assert.ok(apart(n, o), `${direction}: ${n.id} covers ${o.id}`); });
+  }
+});
+
+test("frames inside one frame keep apart as well, and the parent still holds them", () => {
+  const m = layout(parse('group all "All"\ngroup a "A" parent=all\ngroup b "B" parent=all\nnode s "S"\nnode a1 "A1" group=a\nnode a2 "A2" group=a\nnode b1 "B1" group=b\nnode t "T" group=all\ns -> a1\ns -> b1\na1 -> a2\na2 -> t\nb1 -> t'));
+  const g = (id) => m.groups.find((x) => x.id === id), all = g("all");
+  assert.ok(apart(g("a"), g("b")));
+  for (const id of ["a", "b"]) assert.ok(all.x < g(id).x && all.y < g(id).y && all.x + all.w > g(id).x + g(id).w && all.y + all.h > g(id).y + g(id).h);
+});
+
+test("nodes that share a frame keep the usual distance, only frames are pushed apart", () => {
+  const m = layout(parse(fs.readFileSync(new URL("../examples/payments.naqsha", import.meta.url), "utf8")));
+  const y = (id) => m.nodes.find((n) => n.id === id).y;
+  assert.equal(y("orders") - y("auth"), 48 + 28);
+  assert.equal(y("cache") - y("db"), 48 + 28);
+  const z = layout(parse(ZONES)), at = (id) => z.nodes.find((n) => n.id === id);
+  assert.equal(at("files").y - at("db").y, 48 + 28);
+  assert.equal(at("clerk").cy, at("office").cy, "a node outside the frames stands beside its only neighbour");
+});
+
+test("a long arrow goes around the frame of a group it has no end in", () => {
+  const m = layout(parse(ZONES + '\ndirection LR\noffice -> db "5432"'));
+  const e = m.edges.find((x) => x.from === "office" && x.to === "db"), wall = m.groups.find((g) => g.id === "app");
+  const [x0, y0, x1, y1, x2, y2, x3, y3] = e.d.match(/-?\d+(?:\.\d+)?/g).map(Number);
+  for (let i = 0; i <= 40; i++) {
+    const t = i / 40, u = 1 - t, k = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+    const x = k[0] * x0 + k[1] * x1 + k[2] * x2 + k[3] * x3, y = k[0] * y0 + k[1] * y1 + k[2] * y2 + k[3] * y3;
+    assert.ok(x < wall.x || x > wall.x + wall.w || y < wall.y || y > wall.y + wall.h, `the arrow runs through ${wall.id} at ${x.toFixed()}, ${y.toFixed()}`);
+  }
+});
+
+test("the name of a frame stands where the reading begins, above the arrows", () => {
+  for (const [direction, anchor] of [["LR", null], ["RL", "end"]]) {
+    const { model, svg } = build(ZONES + "\ndirection " + direction), g = model.groups.find((x) => x.id === "dmz");
+    const t = svg.match(/<text class="nq-group-label"[^>]* x="([\d.]+)"[^>]*>DMZ</);
+    assert.equal(Number(t[1]), direction === "RL" ? g.x + g.w - 12 : g.x + 12);
+    assert.equal(/text-anchor="end"/.test(t[0]), anchor === "end");
+    assert.ok(svg.lastIndexOf("nq-edge-path") < svg.indexOf("nq-group-label"));
+  }
+});
+
+test("an arrow that passes over a node in a frame passes outside the frame, where its name is not", () => {
+  for (const direction of ["LR", "RL", "TB"]) {
+    const m = layout(parse(ZONES + '\ndirection ' + direction + '\napplicant -> portal "443"'));
+    const e = m.edges.find((x) => x.from === "applicant" && x.to === "portal"), dmz = m.groups.find((g) => g.id === "dmz");
+    if (direction === "TB") assert.ok(e.mx <= dmz.x - 8, "beside the frame");
+    else assert.ok(e.my <= dmz.y - 12, "above the frame");
+  }
+});

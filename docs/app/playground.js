@@ -111,12 +111,14 @@ let flowOn = false;
 const id = (x) => document.getElementById(x);
 const many = (n, one) => n + " " + one + (n === 1 ? "" : "s");
 
-// what the title block under the drawing says about each type
+// what the title block under the drawing says about each type, and a first line for a source that has none yet
 const KINDS = {
-  graph: (m) => ["Graph", many(m.nodes.length, "node") + ", " + many(m.edges.length, "arrow"), "Click a node to light what it reaches and what reaches it."],
-  sequence: (m) => ["Sequence", many(m.participants.length, "participant") + ", " + many(m.steps.filter((s) => s.type === "message").length, "message"), "Click a participant to light its messages."],
-  state: (m) => ["State machine", many(m.nodes.length, "state") + ", " + many(m.edges.length, "move"), "Click a state to light where it can go from there."],
+  graph: (m) => ["Graph", many(m.nodes.length, "node") + ", " + many(m.edges.length, "arrow"), "Click a node to light what it reaches and what reaches it.", 'node api "API"'],
+  sequence: (m) => ["Sequence", many(m.participants.length, "participant") + ", " + many(m.steps.filter((s) => s.type === "message").length, "message"), "Click a participant to light its messages.", 'web -> pay "charge"'],
+  state: (m) => ["State machine", many(m.nodes.length, "state") + ", " + many(m.edges.length, "move"), "Click a state to light where it leads and what leads to it.", 'open -> closed "resolve"'],
 };
+const ONE = { graph: "node", sequence: "participant", state: "state" };
+let tip = "", one = "";
 
 function render() {
   for (const key of Object.keys(EXAMPLES)) id("ex-" + key).setAttribute("aria-pressed", String(ta.value === EXAMPLES[key]));
@@ -124,7 +126,7 @@ function render() {
   try {
     result = build(ta.value);
   } catch (e) {
-    err.textContent = e.message.charAt(0).toUpperCase() + e.message.slice(1) + ".";
+    err.textContent = e.message.charAt(0).toUpperCase() + e.message.slice(1) + ". The drawing shows the last source that could be read.";
     err.hidden = false;
     return;
   }
@@ -133,13 +135,23 @@ function render() {
   if (api) api.destroy();
   stage.innerHTML = result.svg;
   stage.style.setProperty("--nq-w", model.width + "px");
+  stage.style.setProperty("--nq-h", model.height + "px");
   api = window.NaqshaViewer.init(root, model.adj, { name: "naqsha", keys: false, title: ir.title || "Diagram" });
   if (api && flowOn) api.setFlow(true);
-  const [type, size, hint] = KINDS[ir.type](model);
+  const [type, size, hint, first] = KINDS[ir.type](model);
+  const empty = !(model.nodes || model.participants).length;
+  tip = empty ? "Nothing to draw yet. Write a first line in the source, such as " + first + "." : hint;
+  one = empty ? "" : ONE[ir.type];
   id("b-title").textContent = ir.title || "No title yet";
   id("b-type").textContent = type;
   id("b-size").textContent = size;
-  id("b-hint").textContent = hint;
+  search();
+}
+
+// a name nothing carries leaves the whole drawing dim, so the line under it says why
+function search() {
+  const term = id("nq-search").value, found = api ? api.search(term) : 0;
+  id("b-hint").textContent = found || !one || !term.trim() ? tip : "No " + one + " by that name.";
 }
 
 let timer = null;
@@ -148,7 +160,7 @@ ta.addEventListener("input", function () {
   timer = setTimeout(render, 250);
 });
 
-id("nq-search").addEventListener("input", function (e) { if (api) api.search(e.target.value); });
+id("nq-search").addEventListener("input", search);
 id("nq-theme").onclick = function () { if (api) api.toggleTheme(); };
 id("nq-zin").onclick = function () { if (api) api.zoomBy(1.15); };
 id("nq-zout").onclick = function () { if (api) api.zoomBy(1 / 1.15); };

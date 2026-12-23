@@ -101,7 +101,7 @@ export function renderSequence(model, P) {
     if (s.type === "note") {
       parts.push(
         `<g class="nq-note" data-note="${esc(s.over)}">` +
-        `<rect class="nq-note-box" fill="${P.noteFill}" x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="4"/>` +
+        `<rect class="nq-note-box" fill="${P.noteFill}" x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="1"/>` +
         `<text fill="${P.noteText}" font-size="12" x="${s.x + s.w / 2}" y="${s.y + s.h / 2 + 4}" text-anchor="middle">${esc(truncate(s.label, s.w, 6.9))}</text>` +
         `</g>`
       );
@@ -124,7 +124,7 @@ export function renderSequence(model, P) {
       `<g class="nq-msg" data-msg="${s.id}" data-from="${esc(s.from)}" data-to="${esc(s.to)}">` +
       `<path class="nq-msg-path${s.dashed ? " nq-async" : ""}" stroke="${P.msg}" stroke-width="1.7"${s.dashed ? ' stroke-dasharray="6 4"' : ""} d="M ${s.x1} ${s.y} L ${s.x2} ${s.y}" fill="none" marker-end="url(#nq-arrow)"/>` +
       (s.label
-        ? `<rect class="nq-msg-bg" fill="${P.edgeBg}" x="${mid - lw / 2}" y="${s.y - 20}" width="${lw}" height="16" rx="4"/>` +
+        ? `<rect class="nq-msg-bg" fill="${P.edgeBg}" x="${mid - lw / 2}" y="${s.y - 20}" width="${lw}" height="16" rx="1"/>` +
           `<text fill="${P.edgeText}" font-size="12" x="${mid}" y="${s.y - 8}" text-anchor="middle">${esc(s.label)}</text>`
         : "") +
       `</g>`
@@ -134,7 +134,7 @@ export function renderSequence(model, P) {
   for (const p of model.participants) {
     parts.push(
       `<g class="nq-participant" data-participant="${esc(p.id)}">` +
-      `<rect class="nq-pbox" fill="${P.nodeFill}" stroke="${P.nodeStroke}" stroke-width="1.5" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="4"/>` +
+      `<rect class="nq-pbox" fill="${P.nodeFill}" stroke="${P.nodeStroke}" stroke-width="1.5" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="2"/>` +
       `<text class="nq-plabel" fill="${P.nodeText}" font-size="13" font-weight="500" x="${p.cx}" y="${p.y + p.h / 2 + 4}" text-anchor="middle">${esc(truncate(p.label, p.w))}</text>` +
       `</g>`
     );

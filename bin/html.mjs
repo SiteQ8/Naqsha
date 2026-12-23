@@ -44,14 +44,17 @@ export function toHTML(model, svg, options) {
   const light = options.theme === "light";
   const adj = JSON.stringify(model.adj || { out: {}, in: {} });
   const isDiff = model.kind === "diff";
-  const hint = model.kind === "sequence" ? "Click a participant to see its messages." : model.kind === "state" ? "Click a state to see where it leads." : "Click a node to trace what it reaches.";
+  const [one, hint] = {
+    sequence: ["participant", "Click a participant to light its messages."],
+    state: ["state", "Click a state to light where it leads and what leads to it."],
+  }[model.kind] || ["node", "Click a node to light what it reaches and what reaches it."];
   const diffControls = isDiff ? `
   <span class="nq-set" role="group" aria-label="What to show">
     <button class="nq-btn nq-mode-btn" id="nq-m-before">Before</button>
     <button class="nq-btn nq-mode-btn" id="nq-m-after">After</button>
-    <button class="nq-btn nq-mode-btn nq-on" id="nq-m-delta" title="Both, with the difference in colour">Delta</button>
+    <button class="nq-btn nq-mode-btn nq-on" id="nq-m-delta" title="Both versions, with what changed in colour">Both</button>
   </span>
-  <span class="nq-legend"><span><i class="nq-lg-add"></i>added</span><span><i class="nq-lg-rem"></i>removed</span><span><i class="nq-lg-chg"></i>changed</span></span>` : "";
+  <span class="nq-legend"><span><i class="nq-lg-add"></i>added</span><span><i class="nq-lg-rem"></i>removed</span><span><i class="nq-lg-chg"></i>renamed</span></span>` : "";
 
   const toolbar = `<div class="nq-toolbar">
   <span class="nq-title">${esc(title)}</span>${diffControls}
@@ -69,7 +72,7 @@ export function toHTML(model, svg, options) {
     <button class="nq-btn" id="nq-png">PNG</button>
     <button class="nq-btn" id="nq-card" title="A 1200 by 630 picture to share">Card</button>
   </span>
-  <span class="nq-hint">${esc(hint)}</span>
+  <span class="nq-hint" id="nq-hint" role="status">${esc(hint)}</span>
 </div>`;
 
   return `<!doctype html>
@@ -88,7 +91,7 @@ ${css}
 <body>
 <div id="nq-root" class="nq-app${light ? " nq-light" : ""}">
 ${toolbar}
-<div class="nq-stage" style="--nq-w:${Math.round(model.width)}px">${svg}</div>
+<div class="nq-stage" style="--nq-w:${Math.round(model.width)}px;--nq-h:${Math.round(model.height)}px">${svg}</div>
 </div>
 <script>${viewer}</script>
 <script>
@@ -97,8 +100,8 @@ ${toolbar}
   var root = document.getElementById("nq-root");
   var api = window.NaqshaViewer.init(root, adj, { keys: true, name: ${JSON.stringify(name)}, title: ${JSON.stringify(title)} });
   if(!api) return;
-  var s = document.getElementById("nq-search");
-  s.addEventListener("input", function(e){ api.search(e.target.value); });
+  var s = document.getElementById("nq-search"), note = document.getElementById("nq-hint"), hint = note.textContent;
+  s.addEventListener("input", function(){ note.textContent = api.search(s.value) || !s.value.trim() ? hint : "No ${one} by that name."; });
   document.getElementById("nq-theme").onclick = function(){ api.toggleTheme(); };
   document.getElementById("nq-zin").onclick = function(){ api.zoomBy(1.15); };
   document.getElementById("nq-zout").onclick = function(){ api.zoomBy(1/1.15); };

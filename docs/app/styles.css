@@ -2,56 +2,56 @@
    as well, so a diagram looks the same in both. */
 
 :root {
-  --nq-bg: #1d3557;
-  --nq-panel: #16294a;
-  --nq-line: #3f5c89;
-  --nq-text: #f3f6fb;
-  --nq-dim: #bccbe2;
-  --nq-node-fill: #27456f;
-  --nq-node-stroke: #c3d3ec;
+  --nq-bg: #1d2126;
+  --nq-panel: #16191d;
+  --nq-line: #3c444c;
+  --nq-text: #f0f2f4;
+  --nq-dim: #b1b9c1;
+  --nq-node-fill: #272c32;
+  --nq-node-stroke: #d6dce1;
   --nq-node-text: #ffffff;
-  --nq-edge: #94acd2;
-  --nq-edge-text: #d3deef;
-  --nq-edge-bg: #1d3557;
-  --nq-group-stroke: #7892bd;
-  --nq-group-text: #d3deef;
-  --nq-lifeline: #6f8ab6;
-  --nq-msg: #a9bedf;
-  --nq-note-fill: #355685;
-  --nq-hot: #ffb4a2;
-  --nq-accent: #ffb4a2;
-  --nq-added: #86dca9;
-  --nq-removed: #ff8a94;
-  --nq-changed: #ffd166;
+  --nq-edge: #a7b0b8;
+  --nq-edge-text: #dde2e6;
+  --nq-edge-bg: #1d2126;
+  --nq-group-stroke: #7d8790;
+  --nq-group-text: #c9d0d6;
+  --nq-lifeline: #717b85;
+  --nq-msg: #bcc5cc;
+  --nq-note-fill: #3a434b;
+  --nq-hot: #6cc0ce;
+  --nq-accent: #6cc0ce;
+  --nq-added: #82cfa7;
+  --nq-removed: #f0914a;
+  --nq-changed: #e5cf72;
 }
 .nq-light {
-  --nq-bg: #f7f6f1;
+  --nq-bg: #ffffff;
   --nq-panel: #ffffff;
-  --nq-line: #d3d6d6;
-  --nq-text: #14233a;
-  --nq-dim: #4d5f79;
+  --nq-line: #d7dde3;
+  --nq-text: #10161c;
+  --nq-dim: #47535f;
   --nq-node-fill: #ffffff;
-  --nq-node-stroke: #1d3557;
-  --nq-node-text: #14233a;
-  --nq-edge: #5b7193;
-  --nq-edge-text: #3d4f6b;
-  --nq-edge-bg: #f7f6f1;
-  --nq-group-stroke: #8b9db8;
-  --nq-group-text: #3d4f6b;
-  --nq-lifeline: #a9b6ca;
-  --nq-msg: #4c6286;
-  --nq-note-fill: #e4e9f1;
-  --nq-hot: #b83a26;
-  --nq-accent: #b83a26;
-  --nq-added: #1a7f4b;
-  --nq-removed: #b3203f;
-  --nq-changed: #8a5a00;
+  --nq-node-stroke: #1d2126;
+  --nq-node-text: #10161c;
+  --nq-edge: #56616c;
+  --nq-edge-text: #33404b;
+  --nq-edge-bg: #ffffff;
+  --nq-group-stroke: #84909b;
+  --nq-group-text: #33404b;
+  --nq-lifeline: #9ba6b0;
+  --nq-msg: #47535f;
+  --nq-note-fill: #e4eaee;
+  --nq-hot: #0b6170;
+  --nq-accent: #0b6170;
+  --nq-added: #1b6847;
+  --nq-removed: #a8241b;
+  --nq-changed: #80580d;
 }
 
 /* ---- the diagram ---- */
-.nq-svg { display: block; width: 100%; height: 100%; background: var(--nq-bg); }
+.nq-svg { display: block; width: 100%; height: 100%; background: var(--nq-bg); direction: ltr; }
 .nq-group-box { fill: none; stroke: var(--nq-group-stroke); stroke-dasharray: 5 4; }
-.nq-group-label { fill: var(--nq-group-text); font-size: 12px; font-weight: 600; }
+.nq-group-label { fill: var(--nq-group-text); stroke: var(--nq-bg); font-size: 12px; font-weight: 600; }
 
 .nq-edge-path { stroke: var(--nq-edge); stroke-width: 1.6; }
 .nq-arrowhead { fill: var(--nq-edge); }
@@ -80,29 +80,30 @@
 .nq-node.nq-match .nq-shape { stroke: var(--nq-hot); stroke-width: 2.2; }
 
 /* ---- the toolbar and the frame around the drawing ---- */
-.nq-app { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--nq-bg); color: var(--nq-text); }
+.nq-app { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--nq-bg); color: var(--nq-text); color-scheme: dark; }
+.nq-app.nq-light { color-scheme: light; }
 .nq-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; background: var(--nq-panel); border-bottom: 1px solid var(--nq-line); font-size: 14px; }
 .nq-title { font-weight: 600; font-size: 16px; }
-.nq-search { width: 180px; height: 38px; padding: 0 12px; border: 1px solid var(--nq-line); border-radius: 5px; background: var(--nq-bg); color: var(--nq-text); font: inherit; font-size: 14px; }
+.nq-search { width: 180px; height: 38px; padding: 0 12px; border: 1px solid var(--nq-line); border-radius: 2px; background: var(--nq-bg); color: var(--nq-text); font: inherit; font-size: 14px; }
 .nq-search::placeholder { color: var(--nq-dim); opacity: 1; }
 .nq-set { display: inline-flex; align-items: center; }
 .nq-set-name { margin-inline-end: 10px; color: var(--nq-dim); }
-.nq-btn { height: 38px; min-width: 38px; padding: 0 12px; border: 1px solid var(--nq-line); border-radius: 5px; background: transparent; color: var(--nq-text); font: inherit; font-size: 14px; cursor: pointer; }
+.nq-btn { height: 38px; min-width: 38px; padding: 0 12px; border: 1px solid var(--nq-line); border-radius: 2px; background: transparent; color: var(--nq-text); font: inherit; font-size: 14px; cursor: pointer; }
 .nq-btn:hover { background: var(--nq-bg); }
 .nq-btn:active { opacity: .8; }
 .nq-btn.nq-on { border-color: var(--nq-accent); color: var(--nq-accent); }
 .nq-app :focus-visible { outline: 2px solid var(--nq-accent); outline-offset: 1px; }
 .nq-set .nq-btn { border-radius: 0; margin-inline-start: -1px; }
-.nq-set .nq-btn:first-of-type { border-start-start-radius: 5px; border-end-start-radius: 5px; margin-inline-start: 0; }
-.nq-set .nq-btn:last-of-type { border-start-end-radius: 5px; border-end-end-radius: 5px; }
+.nq-set .nq-btn:first-of-type { border-start-start-radius: 2px; border-end-start-radius: 2px; margin-inline-start: 0; }
+.nq-set .nq-btn:last-of-type { border-start-end-radius: 2px; border-end-end-radius: 2px; }
 .nq-set .nq-btn.nq-on { position: relative; z-index: 1; }
 .nq-spacer { flex: 1; }
-.nq-hint { color: var(--nq-dim); }
-.nq-stage { flex: 1; min-height: 0; overflow: hidden; background: var(--nq-bg); }
-/* on a phone the drawing keeps a size that can be read, and the stage scrolls */
-@media (max-width: 720px) {
-  .nq-stage { overflow: auto; }
-  .nq-stage .nq-svg { width: max(100%, calc(var(--nq-w, 0px) * .85)); height: auto; min-height: 100%; }
+.nq-hint { color: var(--nq-dim); text-wrap: balance; }
+.nq-stage { flex: 1; min-height: 0; overflow: auto; background: var(--nq-bg); }
+/* the drawing keeps a size that can be read, larger on a phone or a tablet, and the stage scrolls when it does not fit */
+.nq-stage .nq-svg { --least: .7; min-width: calc(var(--nq-w, 0px) * var(--least)); min-height: calc(var(--nq-h, 0px) * var(--least)); }
+@media (max-width: 1100px) {
+  .nq-stage .nq-svg { --least: .85; }
 }
 
 /* ---- sequence diagrams ---- */

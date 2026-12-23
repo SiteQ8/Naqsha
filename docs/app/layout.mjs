@@ -14,6 +14,10 @@ const NODE_H = 48;
 const LAYER_GAP = 78;
 const NODE_GAP = 28;
 const MARGIN = 40;
+// a frame stands this far from the nodes in it, its name has a line of its own above them, and two frames keep this much apart
+const FRAME = 18, NAME = 14, APART = 16;
+// the dot a state machine starts from: how far it stands from its state, and its radius
+export const START = { gap: 26, r: 6 };
 
 function nodeWidth(label) {
   return Math.max(MIN_W, Math.min(MAX_W, Math.round(label.length * CHAR_W + PAD_X)));
@@ -116,7 +120,7 @@ const bend = (at, from, to) => (at - (from + to) / 8) / 0.75;
 // One edge as a curve. Going forward it runs straight from side to side, and arches over the layers in between when a
 // node stands in its way. Going back it passes under everything between its two ends, or to the right of it when the
 // drawing runs down the page.
-function route(a, b, label, nodes, horizontal, tracks) {
+function route(a, b, label, nodes, horizontal, tracks, frames) {
   if (a === b) {
     const r = 18, x = a.x + a.w;
     return { pts: [x, a.cy - 8, x + r * 2, a.cy - 8 - r, x + r * 2, a.cy + 8 + r, x, a.cy + 8], mx: x + r * 1.5 + 6 + label.length * 3.4, my: a.cy, back: true };
@@ -142,17 +146,60 @@ function route(a, b, label, nodes, horizontal, tracks) {
     return { ...make([P.u, P.v, P.u + P.du, c, Q.u + Q.du, c, Q.u, Q.v]), track: { side, u0, u1, at } };
   };
   const hits = (list, pts) => list.filter((n) => along(pts).some(([x, y]) => x > n.x - 6 && x < n.x + n.w + 6 && y > n.y - 6 && y < n.y + n.h + 6)).length;
-  const lowest = (list) => Math.min(...list.map((n) => box(n).v0)) - room, highest = (list) => Math.max(...list.map((n) => box(n).v1)) + room;
+  // past a node, and past every frame around it that does not hold both ends, so the arrow leaves the name of the frame alone
+  const clear = horizontal ? 13 : 8 + label.length * 3.4, around = (n) => frames.filter((g) => g.holds(n.id) && !(g.holds(a.id) && g.holds(b.id)));
+  const lowest = (list) => Math.min(...list.flatMap((n) => [box(n).v0 - room, ...around(n).map((g) => box(g).v0 - clear)]));
+  const highest = (list) => Math.max(...list.flatMap((n) => [box(n).v1 + room, ...around(n).map((g) => box(g).v1 + clear)]));
   if (!forward) return arch(highest(nodes.filter((n) => n.layer > b.layer && n.layer < a.layer).concat(a, b)), 1);
 
   const plain = make([start, A.v, start + off, A.v, end - off, B.v, end, B.v]);
-  const way = nodes.filter((n) => n.layer > a.layer && n.layer < b.layer);
+  // the frame of a group neither end belongs to is in the way as well, or the arrow would seem to pass through that group
+  const foreign = b.layer - a.layer < 2 ? [] : frames.filter((g) => !g.holds(a.id) && !g.holds(b.id) && box(g).u1 > start && box(g).u0 < end);
+  const way = nodes.filter((n) => n.layer > a.layer && n.layer < b.layer).concat(foreign);
   if (!hits(way, plain.pts)) return plain;
   // over or under, whichever meets fewer boxes, then whichever is nearer
-  const rest = nodes.filter((n) => n !== a && n !== b), mid = (A.v + B.v) / 2;
+  const rest = nodes.filter((n) => n !== a && n !== b).concat(foreign), mid = (A.v + B.v) / 2;
   const [first, second] = [arch(lowest(way.concat(a, b)), -1), arch(highest(way.concat(a, b)), 1)];
   const cost = (r) => hits(rest, r.pts) * 1000 + Math.abs(r.track.at - mid);
   return cost(first) <= cost(second) ? first : second;
+}
+
+// The frames of two groups never cover each other, and never a node that is in neither. Inside each group, and then between
+// them, every block (a group with all it holds, or a node on its own) moves along its layer until nothing stands in its way.
+// A drawing where nothing did is left exactly as it was.
+function keepApart({ ir, nodes, framesOf, inside, horizontal, beside }) {
+  const range = (b) => (horizontal ? { u0: b.x, u1: b.x + b.w, v0: b.y, v1: b.y + b.h } : { u0: b.y, u1: b.y + b.h, v0: b.x, v1: b.x + b.w });
+  const shift = (n, d) => { if (horizontal) { n.y += d; n.cy += d; } else { n.x += d; n.cx += d; } };
+  const middle = (b) => b.nodes.reduce((s, n) => s + (horizontal ? n.cy : n.cx), 0) / b.nodes.length;
+  const clash = (p, q) => p.u0 < q.u1 && q.u0 < p.u1 && p.v0 < q.v1 + APART && q.v0 < p.v1 + APART;
+  const blocksIn = (parent) => {
+    const frames = framesOf(() => []);
+    return ir.groups.filter((g) => (g.parent || "") === parent && frames[g.id]).map((g) => ({ at: () => range(framesOf(() => [])[g.id]), nodes: nodes.filter((n) => inside(n.id, g.id)) }))
+      .concat(nodes.filter((n) => (n.group || "") === parent).map((n) => ({ at: () => range(n), nodes: [n] })));
+  };
+  if (!ir.groups.length) return;
+  const deep = (g) => { let d = 0; for (let cur = g.parent; cur && d < 64; cur = (ir.groups.find((x) => x.id === cur) || {}).parent) d++; return d; };
+  const levels = ir.groups.slice().sort((a, b) => deep(b) - deep(a)).map((g) => g.id).concat("");
+  let moved = false;
+  for (const parent of levels) {
+    const done = [];
+    for (const b of blocksIn(parent).sort((p, q) => middle(p) - middle(q))) {
+      let at = b.at();
+      for (let wall, turns = 0; turns < 200 && (wall = done.find((d) => clash(at, d))); turns++) {
+        const by = wall.v1 + APART - at.v0;
+        b.nodes.forEach((n) => shift(n, by)); at = b.at(); moved = true;
+      }
+      done.push(at);
+    }
+  }
+  if (!moved) return;
+  // a node outside every group, with one neighbour, goes to stand beside it when the place is free
+  for (const b of blocksIn("").filter((x) => x.nodes.length === 1 && !x.nodes[0].group)) {
+    const n = b.nodes[0], near = beside(n.id); if (near.length !== 1) continue;
+    const m = nodes.find((x) => x.id === near[0]), by = horizontal ? m.cy - n.cy : m.cx - n.cx; if (!by) continue;
+    shift(n, by);
+    if (blocksIn("").some((x) => x.nodes[0] !== n && clash(b.at(), x.at()))) shift(n, -by);
+  }
 }
 
 // the box that holds a curve and its label
@@ -241,41 +288,49 @@ export function layout(ir) {
     }
   });
 
+  const depthOf = (g) => { let d = 0, cur = parentOf[g.id], hops = 0; while (cur && hops < 64) { d++; cur = parentOf[cur]; hops++; } return d; };
+  const inside = (id, g) => { for (let cur = byId[id].group, hops = 0; cur && hops < 64; cur = parentOf[cur], hops++) if (cur === g) return true; return false; };
+  // the bounding box of a group's own nodes and its child groups, built from the deepest groups up, so a parent wraps its
+  // children with room for every label. The loops between its own nodes belong in the frame as well, with their labels
+  const framesOf = (loopsOf) => {
+    const boxes = {};
+    const ordered = ir.groups.map((g) => ({ g, depth: depthOf(g) })).sort((a, b) => b.depth - a.depth);
+    for (const { g, depth } of ordered) {
+      const loops = loopsOf(g.id);
+      const members = nodes.filter((n) => n.group === g.id).map((m) => ({ x: m.x, y: m.y, w: m.w, h: m.h })).concat(loops);
+      const kids = ir.groups.filter((c) => c.parent === g.id && boxes[c.id]).map((c) => boxes[c.id]);
+      const all = members.concat(kids);
+      if (!all.length) continue;
+      const foot = loops.length ? 12 : FRAME;
+      const x0 = Math.min(...all.map((m) => m.x)) - FRAME;
+      const y0 = Math.min(...all.map((m) => m.y)) - FRAME - NAME;
+      const x1 = Math.max(...all.map((m) => m.x + m.w)) + FRAME;
+      const y1 = Math.max(...all.map((m) => m.y + m.h)) + foot;
+      boxes[g.id] = { ...g, depth, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    }
+    return boxes;
+  };
+  keepApart({ ir, nodes, framesOf, inside, horizontal, beside: (id) => [...new Set(preds[id].concat(succ[id]))] });
+
   // route the edges, each one a curve of four points
   const edges = ir.edges.filter((e) => byId[e.from] && byId[e.to]).map((e, i) => ({ ...e, id: "e" + i }));
   const span = (e) => Math.abs(layer[e.from] - layer[e.to]), tracks = [];
+  const early = Object.values(framesOf(() => [])).map((g) => ({ ...g, holds: (id) => id in byId && inside(id, g.id) }));
   // short ones first, so a long arch passes outside them
   for (const e of [...edges].sort((p, q) => span(p) - span(q))) {
-    const { track, ...way } = route(byId[e.from], byId[e.to], e.label || "", nodes, horizontal, tracks);
+    const { track, ...way } = route(byId[e.from], byId[e.to], e.label || "", nodes, horizontal, tracks, early);
     if (track) tracks.push(track);
     Object.assign(e, way);
   }
 
-  // group boxes: the bounding box of a group's own nodes and its child groups, built from the
-  // deepest groups up, so a parent wraps its children with room for every label
-  const depthOf = (g) => { let d = 0, cur = g.parent, hops = 0; const pm = {}; ir.groups.forEach((x) => (pm[x.id] = x.parent || "")); while (cur && hops < 64) { d++; cur = pm[cur]; hops++; } return d; };
-  const boxes = {};
-  const ordered = ir.groups.map((g) => ({ g, depth: depthOf(g) })).sort((a, b) => b.depth - a.depth);
-  const inside = (id, g) => { for (let cur = byId[id].group, hops = 0; cur && hops < 64; cur = parentOf[cur], hops++) if (cur === g) return true; return false; };
-  for (const { g, depth } of ordered) {
-    // the loops between its own nodes belong in the frame as well, with their labels
-    const loops = edges.filter((e) => e.back && inside(e.from, g.id) && inside(e.to, g.id)).map(extent);
-    const members = nodes.filter((n) => n.group === g.id).map((m) => ({ x: m.x, y: m.y, w: m.w, h: m.h })).concat(loops);
-    const kids = ir.groups.filter((c) => c.parent === g.id && boxes[c.id]).map((c) => boxes[c.id]);
-    const all = members.concat(kids);
-    if (!all.length) continue;
-    const pad = 18, foot = loops.length ? 12 : pad;
-    const x0 = Math.min(...all.map((m) => m.x)) - pad;
-    const y0 = Math.min(...all.map((m) => m.y)) - pad - 14;
-    const x1 = Math.max(...all.map((m) => m.x + m.w)) + pad;
-    const y1 = Math.max(...all.map((m) => m.y + m.h)) + foot;
-    boxes[g.id] = { ...g, depth, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
-  }
+  const boxes = framesOf((g) => edges.filter((e) => e.back && inside(e.from, g) && inside(e.to, g)).map(extent));
   // parents first, so children draw on top of them
   const groups = ir.groups.map((g) => boxes[g.id]).filter(Boolean).sort((a, b) => a.depth - b.depth);
 
   // the canvas is what was drawn and an even margin around it
-  const all = nodes.concat(groups, edges.map(extent));
+  const first = byId[ir.initial], reach = START.gap + START.r, wide = 2 * START.r;
+  const dot = !first ? [] : horizontal ? { x: first.x - reach, y: first.cy - START.r, w: wide, h: wide } : { x: first.cx - START.r, y: first.y - reach, w: wide, h: wide };
+  const all = nodes.concat(groups, edges.map(extent), dot);
   const far = (f, pick) => (all.length ? pick(...all.map(f)) : 0);
   const dx = MARGIN - far((m) => m.x, Math.min), dy = MARGIN - far((m) => m.y, Math.min);
   const Wd = Math.round(far((m) => m.x + m.w, Math.max) + dx + MARGIN), H = Math.round(far((m) => m.y + m.h, Math.max) + dy + MARGIN);

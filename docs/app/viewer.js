@@ -207,7 +207,7 @@
       }
       const bg = global.getComputedStyle(svg).getPropertyValue("background-color") ||
         global.getComputedStyle(root).getPropertyValue("--nq-bg");
-      const rect = '<rect x="0" y="0" width="' + w + '" height="' + h + '" fill="' + (bg || "#1d3557").trim() + '"/>';
+      const rect = '<rect x="0" y="0" width="' + w + '" height="' + h + '" fill="' + (bg || "#1d2126").trim() + '"/>';
       let s = ensureSvgNamespace(clone.outerHTML);
       s = s.replace(/(<g class="nq-viewport)/, rect + "$1");
       return { svg: s, w: w, h: h };
@@ -243,8 +243,8 @@
       const { svg: s, w, h } = standaloneSVG();
       const light = root.classList.contains("nq-light");
       const c = light
-        ? { bg: "#f7f6f1", text: "#14233a", dim: "#4d5f79", accent: "#b83a26", line: "#d3d6d6" }
-        : { bg: "#1d3557", text: "#f3f6fb", dim: "#bccbe2", accent: "#ffb4a2", line: "#3f5c89" };
+        ? { bg: "#ffffff", text: "#10161c", dim: "#47535f", accent: "#0b6170", line: "#d7dde3" }
+        : { bg: "#1d2126", text: "#f0f2f4", dim: "#b1b9c1", accent: "#6cc0ce", line: "#3c444c" };
       const W = 1200, H = 630, PAD = 56;
       const FONT = "-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif";
       const title = opts.title || "Diagram";

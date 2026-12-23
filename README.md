@@ -1,19 +1,14 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/about/logo-dark.svg">
-    <img src="docs/about/logo.svg" height="84" alt="Naqsha">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="docs/about/mark.svg" width="36" height="36" alt="" align="center"> Naqsha | نقشة
 
-# Naqsha | نقشة
+<!-- film -->
+![Ten seconds of Naqsha: three connections are typed into the source and the drawing rearranges itself with each, then a click on the portal shows what lies after it and before it](docs/about/flow.gif)
 
-Naqsha draws a system from a few lines of text. Write its nodes and arrows and you get a diagram you can pan, search and trace: click a node, and everything it reaches and everything that reaches it lights up. It runs in the browser, and on the command line it puts the same diagram in one HTML file that opens anywhere. It has no dependencies.
+Diagrams you write instead of draw.
 
-Open it at **https://siteq8.github.io/Naqsha/**. Nothing you type leaves your browser.
+**[Open it](https://siteq8.github.io/Naqsha/)** | [How it works](https://siteq8.github.io/Naqsha/about/) | [بالعربية](#بالعربية)
+<!-- /film -->
 
-![The page of Naqsha, with the source of a payments platform on the left and its diagram on the right](docs/screenshot.png)
+Write the nodes of a system and the arrows between them, and Naqsha arranges them into a diagram you can pan, search and trace. It runs in the browser, where nothing you type leaves the page, and on the command line it puts the same diagram in one HTML file that opens anywhere. It has no dependencies.
 
 ## A source and its diagram
 
@@ -164,7 +159,7 @@ naqsha version
 naqsha diff before.naqsha after.naqsha -o change.html
 ```
 
-What was added is green, what was removed is red and dashed, and what was renamed is yellow. Both versions share one layout, so the drawing holds still while you switch between before, after and both. It works on graphs, and matches nodes by their id.
+What was added is green, what was removed is dashed, and what was renamed is yellow. Both versions share one layout, so the drawing holds still while you switch between before, after and both. It works on graphs, and matches nodes by their id.
 
 ![Two versions of a platform compared: a cache and an event bus were added, and the direct call from the API to the worker was removed](docs/diff.png)
 
@@ -200,47 +195,39 @@ The layout is automatic. It is a good start and not a drawing made by hand, so s
 Naqsha is the Arabic and Urdu word for a map or a plan. The idea of turning a typed source into one HTML file you can explore comes from [Archify](https://github.com/tt-a1i/archify). Naqsha is a smaller, independent take on it.
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-Naqsha is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+The architecture chapter of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), asks one question of every component: if this is compromised, what can the attacker reach? Its first exercise is to draw a system and ask that of each part, and a drawing made here answers with a click.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). A figure drawn with Naqsha has a short text behind it. When the system a chapter describes changes, a line is edited and the figure is drawn again. It adds:
-
-- A card payment drawn message by message, from the shop to the bank and back (chapter 9, Application Security and Open Banking)
-- The architect’s question about any part, what an attacker could reach from it, answered by a click on the diagram (chapter 11, Security Architecture in Practice)
-- An approved design beside the one that was built, with what was added or removed in colour (chapter 11, Security Architecture in Practice)
-
-The [About page](https://siteq8.github.io/Naqsha/about/) shows where each of these lands in the book.
+Naqsha is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## بالعربية
 
-<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<!-- film-ar -->
+![عشر ثوان من نقشة: تكتب ثلاثة اتصالات في مصدر المخطط فيتغير ترتيب الرسم مع كل منها، ثم تضغط البوابة فيظهر ما بعدها وما قبلها](docs/about/flow-ar.gif)
 
-نقشة أداة للمهندس الذي يريد مخططا يتغير مع نظامه، يكتب المكونات وما يصل بينها في بضعة أسطر، فترسمها مخططا يبحث فيه ويتتبع منه أثر كل مكون.
+مخططات تكتبها ولا ترسمها.
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+**[افتحها](https://siteq8.github.io/Naqsha/)** | [شرحها](https://siteq8.github.io/Naqsha/about/ar/)
+<!-- /film-ar -->
 
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-الشكل المرسوم بنقشة مصدره نص قصير، فإذا تغير النظام الذي يصفه الفصل عدل سطر فيه ورسم الشكل من جديد.
+مراجعة المعمارية في كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/) تنتهي بالتحقق بعد البناء من أن ما نفذ هو ما اعتمد، ومقارنة نسختين من المخطط طريق سهل إليه، وأول تمرين في الفصل أن ترسم معمارية مؤسسة متوسطة في صفحة واحدة.
 
-- عملية دفع مرسومة رسالة بعد رسالة، من المتجر إلى البنك ثم العودة (الفصل 9، أمن التطبيقات والتطوير الآمن)
-- سؤال المعماري عن كل مكون: إن اخترق فإلى أين يصل المهاجم منه، وجوابه ضغطة على المخطط (الفصل 13، المعمارية الأمنية)
-- التصميم المعتمد بجانب ما بني فعلا، وما زيد فيه أو حذف منه بلون يميزه (الفصل 13، المعمارية الأمنية)
-
-في [صفحة عن الأداة](https://siteq8.github.io/Naqsha/about/ar/) موضع كل إضافة من فصول الكتاب.
+نقشة من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 
 </div>
 <!-- /about -->
 
-## License
+## Licence
 
 MIT. See [LICENSE](LICENSE).

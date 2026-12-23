@@ -2,15 +2,26 @@
 
 ## Unreleased
 
-- A new look for the page, the rendered file and the card: one pen on blueprint blue, or on paper in the light theme. The
-  shape says what a node is, and the warm colour is kept for the path being traced.
+- A new look for the page, the rendered file and the card: one line on graphite, or on white in the light theme. The shape
+  says what a node is, and petrol is kept for the path being traced.
+- A page that explains Naqsha, in English and Arabic, with one system drawn from its text, traced from any part and
+  compared with what was built.
+- On a small laptop the source and the drawing stand side by side.
 - Arrows no longer run behind nodes. A long one goes around what stands in its way, a loop passes under it, two loops keep
   to tracks of their own, and a group's frame holds the loops between its nodes.
 - Arrows cross less often. Each layer is now ordered by where its neighbours stand, and no longer by where they stood before.
+- Two groups no longer cover each other, and a frame no longer covers a node that is not in it. An arrow that passes a group
+  goes around its frame. The name of a frame stands on the right when the direction is RL, and above the arrows.
 - A long label widens the gap it stands in, and the canvas fits what was drawn.
 - In a comparison the arrowheads carry the colour of the change.
 - The card of a state machine is named as one.
-- On a phone the drawing keeps a size that can be read, and scrolls.
+- On a phone the drawing keeps a size that can be read, and scrolls. On a tablet or a small laptop as well.
+- The dot a state machine starts from stands on the right when the direction is RL. It used to stand on the first arrow. It
+  has the same margin around it as everything else.
+- In a comparison the third view is called Both and yellow is called renamed, as in the README, and the command counts the
+  arrows that were renamed.
+- A search that finds nothing says so, an empty source offers a first line to write, and an error says that the drawing is
+  from the last source that could be read.
 - `naqsha serve` opens the pages in folders too.
 
 ## 0.8.0

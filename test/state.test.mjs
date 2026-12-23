@@ -86,3 +86,15 @@ test("the state machine remains a directed graph the viewer can trace", () => {
   assert.deepEqual(model.adj.out.draft, ["submitted"]);
   assert.deepEqual(model.adj.out.submitted.sort(), ["delivered", "draft"]);
 });
+
+test("the start dot stands on the side the reading begins from, clear of the arrows", () => {
+  for (const direction of ["LR", "RL", "TB"]) {
+    const { model, svg } = build(ST.replace("direction LR", "direction " + direction));
+    const [, cx, cy, r] = svg.match(/nq-initial-dot" cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/).map(Number);
+    const start = model.nodes.find((n) => n.id === "draft");
+    if (direction === "LR") assert.ok(cx < start.x && cx - r === 40, "the dot opens the drawing on the left");
+    if (direction === "RL") assert.ok(cx > start.x + start.w && model.width - cx - r === 40, "the dot opens the drawing on the right");
+    if (direction === "TB") assert.ok(cy < start.y && cy - r === 40, "the dot opens the drawing at the top");
+    assert.ok(model.nodes.every((n) => cx + r <= n.x || cx - r >= n.x + n.w || cy + r <= n.y || cy - r >= n.y + n.h));
+  }
+});

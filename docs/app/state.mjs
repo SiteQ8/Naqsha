@@ -8,6 +8,7 @@
 // anywhere.
 
 import { palette } from "./theme.mjs";
+import { START } from "./layout.mjs";
 
 function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -39,7 +40,7 @@ export function renderState(model, P) {
       `<g class="nq-edge" data-edge="${e.id}" data-from="${esc(e.from)}" data-to="${esc(e.to)}">` +
       `<path class="nq-edge-path" stroke="${P.edge}" stroke-width="1.6"${e.dashed ? ' stroke-dasharray="6 4"' : ""} d="${e.d}" fill="none" marker-end="url(#nq-arrow)"/>` +
       (e.label
-        ? `<g class="nq-edge-label"><rect class="nq-edge-label-bg" fill="${P.edgeBg}" x="${e.mx - e.label.length * 3.4 - 5}" y="${e.my - 9}" width="${e.label.length * 6.8 + 10}" height="17" rx="4"/>` +
+        ? `<g class="nq-edge-label"><rect class="nq-edge-label-bg" fill="${P.edgeBg}" x="${e.mx - e.label.length * 3.4 - 5}" y="${e.my - 9}" width="${e.label.length * 6.8 + 10}" height="17" rx="1"/>` +
           `<text fill="${P.edgeText}" font-size="12" x="${e.mx}" y="${e.my + 4}" text-anchor="middle">${esc(e.label)}</text></g>`
         : "") +
       `</g>`
@@ -49,10 +50,11 @@ export function renderState(model, P) {
   // initial marker: a dot with an arrow into the initial state
   const start = model.initial ? model.nodes.find((n) => n.id === model.initial) : null;
   if (start) {
-    const r = 6;
+    const { gap, r } = START;
     let dx, dy, ax, ay, tx, ty;
-    if (horizontal) { dx = start.x - 26; dy = start.cy; ax = dx + r; ay = dy; tx = start.x; ty = start.cy; }
-    else { dx = start.cx; dy = start.y - 26; ax = dx; ay = dy + r; tx = start.cx; ty = start.y; }
+    if (model.direction === "RL") { tx = start.x + start.w; dx = tx + gap; ax = dx - r; dy = ay = ty = start.cy; }
+    else if (horizontal) { tx = start.x; dx = tx - gap; ax = dx + r; dy = ay = ty = start.cy; }
+    else { ty = start.y; dy = ty - gap; ay = dy + r; dx = ax = tx = start.cx; }
     parts.push(
       `<g class="nq-initial">` +
       `<circle class="nq-initial-dot" cx="${dx}" cy="${dy}" r="${r}" fill="${P.edge}"/>` +
@@ -84,6 +86,7 @@ export function stateToGraph(ir) {
   return {
     title: ir.title,
     direction: ir.direction,
+    initial: ir.initial,
     nodes: ir.states.map((s) => ({ id: s.id, label: s.label, group: "", shape: "round", final: !!s.final })),
     edges: ir.transitions.map((t) => ({ from: t.from, to: t.to, label: t.label, dashed: !!t.dashed })),
     groups: [],

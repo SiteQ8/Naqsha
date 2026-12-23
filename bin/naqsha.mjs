@@ -127,9 +127,8 @@ function cmdDiff(args) {
   const html = toHTML(built.model, built.svg, { theme });
   const out = argValue(args, "-o") || argValue(args, "--output") || "diff.html";
   writeFileSync(out, html);
-  const count = (st) => built.model.nodes.filter((n) => n.status === st).length;
-  const ecount = (st) => built.model.edges.filter((e) => e.status === st).length;
-  console.log("wrote " + out + "  (nodes: " + count("added") + " added, " + count("removed") + " removed, " + count("changed") + " changed; edges: " + ecount("added") + " added, " + ecount("removed") + " removed)");
+  const count = (list) => ["added", "removed", "changed"].map((st) => list.filter((x) => x.status === st).length + " " + (st === "changed" ? "renamed" : st)).join(", ");
+  console.log("wrote " + out + "  (nodes: " + count(built.model.nodes) + "; edges: " + count(built.model.edges) + ")");
   return 0;
 }
 
